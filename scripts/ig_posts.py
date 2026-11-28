@@ -180,8 +180,8 @@ elif modo == "compite":
       <div style="display:inline-block;margin-top:70px;background:#d4ff3a;color:#0f172a;font-weight:900;font-size:72px;padding:30px 60px;border-radius:999px;letter-spacing:-2px">padelmas.club</div>
       <p style="margin-top:34px;font-size:36px;font-weight:700;color:#cbd5e1">Enlace en el perfil 👆</p></div>''')
 
-elif modo == "ofertas":
-    pal = con_foto(ranking("pala", 25), 6)
+elif modo in ("ofertas", "ofertaszapa"):
+    pal = con_foto(ranking("zapa" if modo == "ofertaszapa" else "pala", 25), 6)
     if len(pal) < 4: sys.exit("Sin fotos suficientes")
     N = len(pal) + 2; mx = max(dto(p) for p, _ in pal); info.update(max=mx, n=len(pal), marcas=sorted({p.get("m") for p, _ in pal if p.get("m")}))
     tit = titulo or "Las palas más rebajadas de la semana"; et = etiqueta or "Ofertas de la semana"
