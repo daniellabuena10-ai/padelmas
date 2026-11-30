@@ -191,19 +191,26 @@ function rpResultados() {
       <div class="tiny mute" style="margin:3px 0 6px">${esc(x.why.find(w => !/^Hecha para nivel/.test(w)) || x.why[0] || perfilTxt(x.s.perfil))}</div>
       <div style="display:flex;align-items:center;justify-content:space-between;gap:8px"><span>${precio(x).replace('font-size:22px', 'font-size:17px')}</span>${comprar(x)}</div></div></div>`).join("");
   const txN = R.tx.notas || [];
+  const invitado = !!(window.guest && !(me && me.uid));
+  const altB = rest.slice(0, 2).map(x => `<div class="rwalt"><span class="rwaltimg">${foto(x, 86)}</span><div style="flex:1;min-width:0"><div class="tiny mute">${esc(x.s.marca)} · <b style="color:var(--vt)">${x.pct}%</b></div><div style="font-weight:800;line-height:1.2">${esc(x.s.modelo)}</div><div style="margin-top:6px">${precio(x).replace('font-size:22px', 'font-size:17px')}</div></div></div>`).join("");
+  // Precio de referencia para avisar si baja (solo con cuenta; se guarda en el perfil)
+  if (!invitado && h.r && typeof savePerfil === "function") { const pi = (state.perfil && state.perfil.palaIdeal) || {}; if (pi.id !== h.s.id || !(pi.p >= h.r.p)) savePerfil({ palaIdeal: { id: h.s.id, p: h.r.p, t: Date.now() } }); }
   openSheet("Tus palas ideales", `
     <div class="chips" style="margin:-4px 0 6px">${resumen.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>
     ${txN.length ? `<div class="hint" style="margin:8px 0 12px">${svg("info")}<span>Por lo que nos has contado, hemos tenido en cuenta: <b style="color:var(--ink)">${txN.map(esc).join(", ")}</b>.</span></div>` : ""}
     ${hero}
-    <div class="sec">Otras buenas opciones</div>${alt}
+    ${invitado ? `<div class="rwlock"><div class="rwlockl" aria-hidden="true">${altB}</div>
+      <div class="rwlockc"><div style="font-size:26px">🔒</div><h3>Tus otras ${Math.min(2, rest.length)} palas ideales</h3>
+      <ul><li>✅ Ves tus otras opciones, con su precio de hoy</li><li>📉 Te avisamos en la app si tu pala baja de precio</li><li>💾 Te guardamos tu pala y tus respuestas</li></ul>
+      <button class="btn pri block" id="rUp">Crear cuenta y verlas</button><p class="tiny mute" style="margin-top:8px">En 30 segundos, con tu email.</p></div></div>` : `<div class="sec">Otras buenas opciones</div>${alt}`}
     ${R.brazo ? `<div class="hint">${svg("info")}<span>Con molestias de codo u hombro: tacto blando, balance bajo o medio y no más de ~365 g. Si duele, consulta con un fisio.</span></div>` : ""}
     <div class="row" style="gap:8px;margin-top:12px"><button class="btn" id="rAgain" style="flex:1">${svg("refresh")}Cambiar respuestas</button><button class="btn" id="rShare" style="flex:1">Compartir</button></div>
     <p class="tiny mute" style="text-align:center;margin-top:10px">Orientativo: si puedes, pruébala antes. 🤝 Enlaces de afiliado: si compras, Pádel+ recibe una comisión sin coste para ti.</p>
-    ${window.guest && !(me && me.uid) ? `<div class="card" style="margin-top:12px"><h3>Guarda tu pala y tu nivel</h3><p class="small mute" style="margin:6px 0 12px">Crea tu cuenta: apunta partidos, sube en el ranking y la recomendación se ajusta a cómo juegas de verdad.</p><button class="btn pri block" id="rUp">Crear cuenta</button></div>` : ""}`, s => {
+`, s => {
     wireGearRows(s);
     $("#rAgain", s).onclick = () => openRecPala(0);
     const sh = $("#rShare", s); if (sh) sh.onclick = async () => { const txt = `Mi pala ideal según Pádel+: ${h.s.marca} ${h.s.modelo} (${h.pct}% para mí). ¿Cuál es la tuya? 👉 https://padelmas.club`; try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast("Copiado"); } } catch {} };
-    const u = $("#rUp", s); if (u) u.onclick = () => { closeSheet(); $("#goUp").click(); };
+    const u = $("#rUp", s); if (u) u.onclick = () => { try { localStorage.setItem("pm-rp-pend", "1"); } catch {} closeSheet(); if (typeof show === "function") show("up"); else $("#goUp").click(); };
   });
 }
 

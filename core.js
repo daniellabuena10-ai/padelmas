@@ -135,6 +135,12 @@ function initAuthUI() {
 const LEGAL_V = "2026-11-23";
 const saludOk = () => !!(state.perfil && state.perfil.legal && state.perfil.legal.salud);
 // Guarda la prueba de que aceptó las condiciones y quita de la cuenta los datos de salud si no dio permiso
+// Si se registró desde el resultado del test, al entrar le enseñamos sus palas completas
+function rpPendiente() {
+  let p = null; try { p = localStorage.getItem("pm-rp-pend"); localStorage.removeItem("pm-rp-pend"); } catch {}
+  if (!p || typeof rpSaved !== "function" || !rpSaved()) return;
+  setTimeout(() => { try { window.guest = false; rpQ = { ...rpSaved() }; rpQ.extras = new Set(rpQ.extras || []); rpResultados(); toast("¡Cuenta creada! Aquí tienes todas tus palas 🎾"); } catch (e) { console.warn(e); } }, 900);
+}
 function legalAlEntrar() {
   try {
     const pend = JSON.parse(localStorage.getItem("pm-legal-pend") || "null");
@@ -158,7 +164,7 @@ function boot() {
   store.onUser(u => {
     if (!u) { hideSplash(); me = null; state = { act: {}, com: {}, peso: {}, dia: {}, perfil: {} }; loaded = false; $("#auth").hidden = false; $("#app").hidden = true; $("#tabbar").hidden = true; return; }
     me = u; $("#auth").hidden = true; $("#app").hidden = false; $("#tabbar").hidden = false;
-    store.start(u, first => { loaded = true; if (first) { legalAlEntrar(); const go = () => { window.__shown = true; setView(view); (typeof fotosListas === "function" ? fotosListas($("#view") || document, 2500) : Promise.resolve()).then(() => requestAnimationFrame(hideSplash)); }; (typeof CAT !== "undefined" && CAT) ? go() : Promise.race([catP, new Promise(r => setTimeout(r, 2500))]).then(go); checkRecovery(); startSocial().then(() => { if (view === "comunidad" && !sheetOpen) render(); }); } else if (window.__shown && !sheetOpen && !recActive) render(); });
+    store.start(u, first => { loaded = true; if (first) { legalAlEntrar(); const go = () => { window.__shown = true; setView(view); rpPendiente(); (typeof fotosListas === "function" ? fotosListas($("#view") || document, 2500) : Promise.resolve()).then(() => requestAnimationFrame(hideSplash)); }; (typeof CAT !== "undefined" && CAT) ? go() : Promise.race([catP, new Promise(r => setTimeout(r, 2500))]).then(go); checkRecovery(); startSocial().then(() => { if (view === "comunidad" && !sheetOpen) render(); }); } else if (window.__shown && !sheetOpen && !recActive) render(); });
   });
 }
 
