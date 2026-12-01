@@ -26,13 +26,21 @@ def limpia(p):
     return s.strip()
 eur = lambda x: (f"{x:,.2f}".replace(",", "X").replace(".", ",").replace("X", ".")).replace(",00", "") + " €"
 TOPM = ("bullpadel", "nox", "adidas", "head", "babolat", "siux", "star vie", "starvie", "black crown", "wilson", "drop shot", "kombat", "vibor", "royal", "dunlop", "varlion", "joma", "asics", "mizuno", "k-swiss")
+# Productos ya publicados (para no repetir nunca el mismo producto en otra publicación)
+USADOS_F = os.path.join(ROOT, "ig", "usados_productos.txt")
+def clave(p): return re.sub(r"\b(20\d\d)\b.*", "", limpia(p).lower())[:22].strip()
+try: USADOS = {l.split("|")[0].strip() for l in open(USADOS_F, encoding="utf-8") if l.strip()}
+except FileNotFoundError: USADOS = set()
+if os.environ.get("PERMITIR_REPES"): USADOS = set()
+ELEGIDOS = []
 def ranking(cat, minimo=20, extra=lambda p: True):
     L = [p for p in d["p"] if p["c"] == cat and not p.get("x") and p.get("f") and dto(p) >= minimo and " + " not in p["n"]
          and not re.search(r"\bjr\b|junior|niñ|nino|kids", p["n"].lower()) and extra(p)]
     L.sort(key=lambda p: (0 if (p.get("m") or "").lower().startswith(TOPM) else 1, -dto(p), p["p"]))
     vistos, out = set(), []
     for p in L:
-        k = re.sub(r"\b(20\d\d)\b.*", "", limpia(p).lower())[:22]
+        k = clave(p)
+        if k in USADOS: continue          # ya salió en otra publicación: no repetir
         if k not in vistos: vistos.add(k); out.append(p)
     return out
 
@@ -52,7 +60,7 @@ def con_foto(lista, k):
     for p in lista:
         if len(res) >= k: break
         f = foto(p)
-        if f: res.append((p, f))
+        if f: res.append((p, f)); ELEGIDOS.append(p)
     return res
 
 icon = b64(os.path.join(ROOT, "icon-512.png"), "image/png")
@@ -317,5 +325,8 @@ async def main():
             await pg.wait_for_timeout(500)
             fn = f"ig/{pref}-{i}.jpg"; await pg.screenshot(path=os.path.join(ROOT, fn), type="jpeg", quality=88); info["files"].append(fn)
         await br.close()
+    if ELEGIDOS and not os.environ.get("STORY_FAKEIMG"):
+        with open(USADOS_F, "a", encoding="utf-8") as fh:
+            for p in ELEGIDOS: fh.write(f"{clave(p)} | {pref} | {p['n']}\n")
     print(json.dumps(info, ensure_ascii=False))
 asyncio.run(main())
