@@ -237,12 +237,14 @@ function render() {
 const WIRE = {};
 function vTu() { const sub = { progreso: vProgreso, nutricion: vNutricion, entrenos: vEntrenos }[tuTab]; return `<div class="tabs">${Object.entries(TU_SUB).map(([k, n]) => `<button data-tu="${k}" class="${tuTab === k ? "on" : ""}">${n}</button>`).join("")}</div>` + sub(); }
 WIRE.tu = () => { $$("[data-tu]").forEach(b => b.onclick = () => { tuTab = b.dataset.tu; render(); }); (WIRE[tuTab] || (() => {}))(); };
+// Los tests (pala y zapatillas) se abren a pantalla completa: más inmersivo y sin cierres sin querer
+let _sheetFull = false; function sheetFull() { _sheetFull = true; }
 function openSheet(title, html, wire) {
-  const s = $("#sheet"); s.innerHTML = `<div class="grab"></div><div class="sh"><h2>${title}</h2><button class="x" id="shX">${svg("close")}</button></div>${html}`;
+  const s = $("#sheet"); s.classList.toggle("full", _sheetFull); _sheetFull = false; s.innerHTML = `<div class="grab"></div><div class="sh"><h2>${title}</h2><button class="x" id="shX">${svg("close")}</button></div>${html}`;
   $("#shX").onclick = closeSheet; s.scrollTop = 0; sheetOpen = true;
   s.classList.add("on"); $("#sheetBg").classList.add("on"); wire && wire(s);
 }
-function closeSheet() { chatOpenId = null; if (msgUnsub) { msgUnsub(); msgUnsub = null; } $("#sheet").classList.remove("on"); $("#sheetBg").classList.remove("on"); sheetOpen = false; setTimeout(() => { if (!sheetOpen) render(); }, 50); }
+function closeSheet() { $("#sheet").classList.remove("full"); chatOpenId = null; if (msgUnsub) { msgUnsub(); msgUnsub = null; } $("#sheet").classList.remove("on"); $("#sheetBg").classList.remove("on"); sheetOpen = false; setTimeout(() => { if (!sheetOpen) render(); }, 50); }
 function confirmSheet(title, text, okTxt, onOk, danger = true) {
   openSheet(title, `<p class="mute" style="line-height:1.5;margin-bottom:18px">${text}</p><div class="row"><button class="btn" id="cNo">Cancelar</button><button class="btn ${danger ? "danger" : "pri"}" id="cOk">${okTxt}</button></div>`,
     s => { $("#cNo", s).onclick = closeSheet; $("#cOk", s).onclick = () => { onOk(); }; });

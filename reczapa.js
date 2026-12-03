@@ -60,7 +60,7 @@ function openRecZapa(ix) {
     if (!zQ) zQ = { pista: "e", pie: "n", prio: new Set(), gen: (state.perfil && state.perfil.sexo === "m") ? "m" : "h", precio: 0 }; ix = 0; }
   const st = ZQ_STEPS[ix], n = ZQ_STEPS.length, cur = zQ[st.k];
   const body = `<div class="rwopts${st.multi ? " multi" : ""}">${st.opts.map(([v, ic, t, d]) => { const on = st.multi ? cur.has(v) : cur === v; return `<button class="rwopt${on ? " on" : ""}" data-v="${v}"><span class="rwic">${ic}</span><span class="rwtx"><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span>${st.multi ? `<span class="rwck">${on ? "✓" : ""}</span>` : ""}</button>`; }).join("")}</div>`;
-  openSheet(ix === 0 ? "Tus zapatillas ideales" : `Paso ${ix + 1} de ${n}`, `<div class="rwprog">${ZQ_STEPS.map((_, i) => `<i class="${i <= ix ? "on" : ""}"></i>`).join("")}</div><h3 class="rwq">${st.t}</h3><p class="small mute" style="margin:2px 0 14px;line-height:1.45">${st.s}</p>${body}
+  (sheetFull(), openSheet)(ix === 0 ? "Tus zapatillas ideales" : `Paso ${ix + 1} de ${n}`, `<div class="rwprog">${ZQ_STEPS.map((_, i) => `<i class="${i <= ix ? "on" : ""}"></i>`).join("")}</div><h3 class="rwq">${st.t}</h3><p class="small mute" style="margin:2px 0 14px;line-height:1.45">${st.s}</p>${body}
     <div class="rwfoot">${ix > 0 ? `<button class="btn" id="zqB">← Atrás</button>` : "<span></span>"}${st.multi ? `<button class="btn" id="zqN" style="background:var(--ink);color:#fff;border:0">Siguiente →</button>` : ""}</div>`, s => {
     const go = i => i >= n ? zqResultados() : openRecZapa(i);
     $$(".rwopt", s).forEach(b => b.onclick = () => {
@@ -73,15 +73,15 @@ function openRecZapa(ix) {
   });
 }
 function zqResultados() {
-  if (!CAT && typeof loadCatalogo === "function") { openSheet("Tus zapatillas ideales", `<p class="mute" style="text-align:center;margin:30px 0">Buscando tus zapatillas…</p>`); loadCatalogo().then(() => CAT && zqResultados()); return; }
+  if (!CAT && typeof loadCatalogo === "function") { (sheetFull(), openSheet)("Tus zapatillas ideales", `<p class="mute" style="text-align:center;margin:30px 0">Buscando tus zapatillas…</p>`); loadCatalogo().then(() => CAT && zqResultados()); return; }
   try { localStorage.setItem(ZQ_KEY, JSON.stringify({ ...zQ, prio: [...zQ.prio] })); } catch {}
-  const R = zqScore(zQ); if (!R.length) { openSheet("Tus zapatillas ideales", `<p class="mute">Ahora mismo no hay zapatillas que encajen. Prueba a cambiar el presupuesto.</p><button class="btn block" id="zqA">Cambiar respuestas</button>`, s => { $("#zqA", s).onclick = () => openRecZapa(0); }); return; }
+  const R = zqScore(zQ); if (!R.length) { (sheetFull(), openSheet)("Tus zapatillas ideales", `<p class="mute">Ahora mismo no hay zapatillas que encajen. Prueba a cambiar el presupuesto.</p><button class="btn block" id="zqA">Cambiar respuestas</button>`, s => { $("#zqA", s).onclick = () => openRecZapa(0); }); return; }
   const [h, ...rest] = R;
   const precio = x => `<span style="white-space:nowrap"><span class="num" style="font-size:22px;color:var(--ink)">${eur(x.p.p)}</span>${x.p.o && x.p.o > x.p.p ? ` <s class="tiny mute">${eur(x.p.o)}</s>` : ""}</span>`;
   const comprar = (x, big) => `<a class="btn buy${big ? " block" : ""}" href="${esc(x.p.u)}" target="_blank" rel="noopener sponsored" style="${big ? "" : "padding:10px 12px;font-size:14px"}">${svg("cart")}${big ? "Comprar en Padel Market" : "Comprar"}</a>`;
   const res = [["e", "Espiga"], ["o", "Omni"], ["h", "Híbrida"], ["i", "Indoor"]].find(x => x[0] === zQ.pista)[1];
   const chips = [res, zQ.pie === "a" ? "Pie ancho" : zQ.pie === "e" ? "Pie estrecho" : null, zQ.gen === "m" ? "Mujer" : "Hombre", zQ.precio ? `Hasta ${zQ.precio} €` : null].filter(Boolean);
-  openSheet("Tus zapatillas ideales", `<div class="chips" style="margin:-4px 0 6px">${chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>
+  (sheetFull(), openSheet)("Tus zapatillas ideales", `<div class="chips" style="margin:-4px 0 6px">${chips.map(c => `<span class="chip">${c}</span>`).join("")}</div>
     <div class="rwhero"><div class="rwbadge">🥇 Tus zapatillas ideales</div>
       <div class="rwimg">${fotoReal(h.p, 190)}${dto(h.p) >= 5 ? `<span class="dtob" style="position:absolute;top:10px;right:10px">-${dto(h.p)}%</span>` : ""}</div>
       <div class="tiny mute" style="text-transform:uppercase;letter-spacing:.4px;font-weight:700">${esc(h.p.m || "")}</div>

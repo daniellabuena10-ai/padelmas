@@ -169,6 +169,7 @@ nav.tabbar .rec .ic{width:26px;height:26px;stroke-width:2.4;color:#0b0f02!import
 #sheetBg.on{opacity:1;pointer-events:auto}
 #sheet{position:fixed;left:50%;bottom:0;transform:translate(-50%,105%);width:min(560px,100%);max-height:92vh;overflow:auto;background:var(--bg2);border:1px solid var(--line2);border-bottom:0;border-radius:28px 28px 0 0;z-index:41;padding:10px 18px calc(22px + var(--safe-b));transition:transform .32s cubic-bezier(.2,.8,.2,1)}
 #sheet.on{transform:translate(-50%,0)}
+#sheet.full{max-height:none;height:100vh;height:100dvh;top:0;border-radius:0;border:0;padding-top:calc(env(safe-area-inset-top) + 12px);width:min(560px,100%)}#sheet.full .grab{display:none}
 #sheet .grab{width:42px;height:5px;border-radius:9px;background:var(--line2);margin:0 auto 12px}
 #sheet .sh{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px}
 #sheet .sh h2{font-size:21px;letter-spacing:-.4px}

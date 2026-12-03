@@ -154,7 +154,7 @@ function openRecPala(stepIx) {
     if (st.k === "nivel" && state.perfil && state.perfil.padel && state.perfil.padel.nivel0 && typeof computeNivel === "function") body = `<div class="hint" style="margin-bottom:10px">${svg("info")}<span>Según tus partidos en Pádel+ tu nivel es <b style="color:var(--ink)">${fmtNivel(computeNivel().nivel)}</b>.</span></div>` + body;
   }
   const foot = `<div class="rwfoot">${stepIx > 0 ? `<button class="btn" id="rpBack">← Atrás</button>` : `<span></span>`}${st.multi || st.free ? `<button class="btn" id="rpNext" style="background:var(--ink);color:#fff;border:0">${stepIx === n - 1 ? "Ver mis palas" : "Siguiente →"}</button>` : ""}</div>`;
-  openSheet(stepIx === 0 ? "Tu pala ideal" : `Paso ${stepIx + 1} de ${n}`, `${prog}<h3 class="rwq">${st.t}</h3><p class="small mute" style="margin:2px 0 14px;line-height:1.45">${st.s}</p>${body}${foot}`, s => {
+  (sheetFull(), openSheet)(stepIx === 0 ? "Tu pala ideal" : `Paso ${stepIx + 1} de ${n}`, `${prog}<h3 class="rwq">${st.t}</h3><p class="small mute" style="margin:2px 0 14px;line-height:1.45">${st.s}</p>${body}${foot}`, s => {
     const go = i => i >= n ? rpResultados() : openRecPala(i);
     if (st.free) {
       const ta = $("#rpT", s), out = $("#rpTx", s);
@@ -174,7 +174,7 @@ function openRecPala(stepIx) {
 }
 
 function rpResultados() {
-  if (typeof CAT !== "undefined" && !CAT && typeof loadCatalogo === "function" && !window.__rpEsp) { window.__rpEsp = 1; openSheet("Tus palas ideales", `<p class="mute" style="text-align:center;margin:30px 0">Buscando tus palas…</p>`); loadCatalogo().then(() => { window.__rpEsp = 0; rpResultados(); }); return; }
+  if (typeof CAT !== "undefined" && !CAT && typeof loadCatalogo === "function" && !window.__rpEsp) { window.__rpEsp = 1; (sheetFull(), openSheet)("Tus palas ideales", `<p class="mute" style="text-align:center;margin:30px 0">Buscando tus palas…</p>`); loadCatalogo().then(() => { window.__rpEsp = 0; rpResultados(); }); return; }
   rpSave(rpQ);
   const R = rpScore(rpQ); const [h, ...rest] = R.list; if (!h) return;
   const resumen = [NIVL[R.nivel], ["", "Control", "Polivalente", "Ataque"][rpQ.estilo], rpQ.lado === "drive" ? "Drive" : rpQ.lado === "reves" ? "Revés" : null,
@@ -202,7 +202,7 @@ function rpResultados() {
   const altB = rest.slice(0, 2).map(x => `<div class="rwalt"><span class="rwaltimg">${foto(x, 86)}</span><div style="flex:1;min-width:0"><div class="tiny mute">${esc(x.s.marca)} · <b style="color:var(--vt)">${x.pct}%</b></div><div style="font-weight:800;line-height:1.2">${esc(x.s.modelo)}</div><div style="margin-top:6px">${precio(x).replace('font-size:22px', 'font-size:17px')}</div></div></div>`).join("");
   // Precio de referencia para avisar si baja (solo con cuenta; se guarda en el perfil)
   if (!invitado && h.r && typeof savePerfil === "function") { const pi = (state.perfil && state.perfil.palaIdeal) || {}; if (pi.id !== h.s.id || !(pi.p >= h.r.p)) savePerfil({ palaIdeal: { id: h.s.id, p: h.r.p, t: Date.now() } }); }
-  openSheet("Tus palas ideales", `
+  (sheetFull(), openSheet)("Tus palas ideales", `
     <div class="chips" style="margin:-4px 0 6px">${resumen.map(c => `<span class="chip">${esc(c)}</span>`).join("")}</div>
     ${txN.length ? `<div class="hint" style="margin:8px 0 12px">${svg("info")}<span>Por lo que nos has contado, hemos tenido en cuenta: <b style="color:var(--ink)">${txN.map(esc).join(", ")}</b>.</span></div>` : ""}
     ${hero}
