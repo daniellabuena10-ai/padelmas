@@ -55,7 +55,8 @@ function rpScore(q) {
   const fuerte = ex.has("fuerte");
   const horas = ex.has("horas") || tx.horas;
   const precio = tx.precio || q.precio;
-  const base = typeof CAT !== "undefined" && CAT && typeof realOf === "function" && PALAS.some(p => realOf(p)) ? PALAS.filter(p => realOf(p)) : PALAS;
+  const TODAS = PALAS.concat(typeof palasAuto === "function" ? palasAuto() : []);
+  const base = typeof CAT !== "undefined" && CAT && typeof realOf === "function" && TODAS.some(p => realOf(p)) ? TODAS.filter(p => realOf(p)) : TODAS;
   // Con molestias o si la pala le pesa, descartamos lo que le haría daño (si quedan opciones suficientes)
   let pool = base;
   if (brazo) { const f = pool.filter(p => p.forma !== "diamante" && p.balance <= 2.4 && p.dureza <= 2.3); if (f.length >= 5) pool = f; }
@@ -65,8 +66,9 @@ function rpScore(q) {
     const dn = Math.abs(p.nivel - nivel); sc += 2.4 - dn * 2.1; if (dn < .6) why.push(`Hecha para nivel ${NIVL[nivel].toLowerCase()}`);
     const dp = Math.abs(p.perfil - estilo); sc += 2.2 - dp * 1.5;
     if (dp < .5) why.push(p.perfil < 1.7 ? "Pala de control: coloca la bola donde quieres" : p.perfil < 2.4 ? "Polivalente: defiende y ataca bien" : "Pala de ataque: más pegada en el remate");
-    if (q.lado === "reves" && p.perfil >= 2.3 && !brazo) { sc += .35; why.push("Ideal para rematar desde el revés"); }
-    if (q.lado === "drive" && p.perfil <= 2.2) { sc += .35; why.push("Precisa para construir desde el drive"); }
+    // El lado de la pista cuenta de verdad: revés = más pegada y balance alto; drive = control y manejo
+    if (q.lado === "reves" && !brazo) { sc += (p.perfil - 2) * .55 + (p.balance - 2) * .3 + (p.forma === "diamante" ? .2 : 0); if (p.perfil >= 2.3) why.push("Ideal para rematar desde el revés"); }
+    if (q.lado === "drive") { sc += (2 - p.perfil) * .55 + (2 - p.balance) * .3 + (p.forma === "redonda" ? .2 : 0); if (p.perfil <= 1.9) why.push("Precisa para construir desde el drive"); }
     if (brazo) { sc += (3 - p.dureza) * .6 + (3 - p.balance) * .5 - (p.peso > 365 ? .6 : 0) - (p.forma === "diamante" ? .5 : 0); if (p.dureza < 1.7) why.push("Tacto blando que cuida el codo y el hombro"); else if (p.dureza < 2.2) why.push("Tacto cómodo, sin castigar el brazo"); if (p.dureza > 2.6) sc -= 1.1; }
     if (ligera) { if (p.peso <= 355) { sc += .7; why.push(`Ligera (~${p.peso} g), muy manejable`); } else sc -= (p.peso - 355) * .09; }
     if (fuerte && !brazo) { sc += (p.dureza - 2) * .4 + (p.balance - 2) * .3; if (p.dureza >= 2.5) why.push("Tacto duro para quien pega fuerte"); }
@@ -83,6 +85,11 @@ function rpScore(q) {
     if (r) { sc += .5; const d = dto(r); if (d >= 15) { sc += Math.min(.4, d / 100); why.push(`Ahora con un ${d}% de descuento`); } }
     return { s: p, r, sc, why: [...new Set(why)] };
   }).sort((a, b) => b.sc - a.sc);
+  // Variedad: en los primeros puestos, no dos versiones de la misma familia (p. ej. Metalbone y Metalbone HRD) ni más de 2 de la misma marca
+  const fam = x => (x.s.marca + " " + x.s.modelo).toLowerCase().split(/\s+/).slice(0, 2).join(" ");
+  const top8 = [], resto = [], fams = new Set(), marcas = {};
+  for (const x of L) { const f = fam(x), mk = x.s.marca.toLowerCase(); if (top8.length < 8 && !fams.has(f) && (marcas[mk] || 0) < 2) { top8.push(x); fams.add(f); marcas[mk] = (marcas[mk] || 0) + 1; } else resto.push(x); }
+  L.splice(0, L.length, ...top8, ...resto);
   const top = L[0] ? L[0].sc : 1, low = L[Math.min(L.length - 1, 14)] ? L[Math.min(L.length - 1, 14)].sc : 0;
   L.forEach((x, i) => { x.pct = Math.max(55, Math.min(98, Math.round(98 - (top - x.sc) / Math.max(.5, top - low) * 40))); if (i === 0) x.pct = Math.max(x.pct, 94); });
   return { list: L.slice(0, 8), tx, nivel, brazo, ligera };

@@ -71,7 +71,24 @@ const ZP_RAW = [
   ["enforcetour2", "Mizuno", "Wave Enforce Tour 2 CC", "espiga", 4, 4, 390, "normal", 3, "Placa Wave para estabilidad y amortiguación en apoyos laterales."],
 ];
 const ZPADEL = ZP_RAW.map(r => ({ id: "zp_" + r[0], marca: r[1], modelo: r[2], suela: r[3], amort: r[4], estab: r[5], peso: r[6], horma: r[7], precio: r[8], desc: r[9] }));
-const gearOf = id => PALAS.find(p => p.id === id) || ZPADEL.find(p => p.id === id) || shoeOf(id);
+// Palas del catálogo de Padel Market con ficha técnica (leída de su descripción): amplían el test más allá de las fichas hechas a mano
+let _pauto = null, _pautoT = null;
+function palasAuto() {
+  if (typeof CAT === "undefined" || !CAT || !CAT.p) return [];
+  if (_pauto && _pautoT === CAT.t) return _pauto;
+  const usados = new Set(Object.values(CAT.match || {}));
+  const F = { l: "lágrima", d: "diamante", r: "redonda" };
+  const juego = x => x <= 1.5 ? "de control" : x < 2.3 ? "polivalente" : "de ataque";
+  _pauto = CAT.p.filter(p => p.c === "pala" && p.t && !p.x && !usados.has(p.i)).map(p => {
+    const [f, bal, dur, peso, niv, per] = p.t, m = p.m || "";
+    let mod = p.n.replace(/\s*\((pala)\)\s*$/i, "").trim(); if (mod.toLowerCase().startsWith(m.toLowerCase() + " ")) mod = mod.slice(m.length + 1);
+    mod = mod.replace(/\b([A-ZÁÉÍÓÚÑ]{2,})\b/g, w => w[0] + w.slice(1).toLowerCase());
+    return { id: "pala_x" + p.i, marca: m.replace(/\b\w/g, c => c.toUpperCase()), modelo: mod, forma: F[f] || "lágrima", balance: bal, dureza: dur, peso, cara: "", nivel: niv, perfil: per,
+      precio: p.p <= 100 ? 1 : p.p <= 200 ? 2 : 3, desc: `Pala ${F[f] || ""} ${juego(per)}, para nivel ${nivTxt(niv).toLowerCase()}. Ficha técnica de ${m}.`, _r: p };
+  });
+  _pautoT = CAT.t; return _pauto;
+}
+const gearOf = id => PALAS.find(p => p.id === id) || ZPADEL.find(p => p.id === id) || palasAuto().find(p => p.id === id) || shoeOf(id);
 const NIVL = ["", "Iniciación", "Intermedio", "Avanzado"];
 const nivTxt = n => n < 1.5 ? "Iniciación" : n < 2.4 ? "Intermedio" : n < 2.8 ? "Intermedio-avanzado" : "Avanzado";
 const perfilTxt = v => v < 1.7 ? "Control" : v < 2.4 ? "Polivalente" : "Potencia";
@@ -232,7 +249,7 @@ function openGear(id) {
     : [["Suela", g.suela], ["Peso", `~${g.peso} g`], ["Horma", g.horma], ["Amortiguación", `${g.amort}/5`], ["Estabilidad", `${g.estab}/5`], ["Ideal para", zpIdeal(g)]];
   const R = typeof realOf === "function" ? realOf(g) : null;
   openSheet(`${g.marca} ${g.modelo}`, `${R ? `<div class="gartbig" style="background:#fff">${fotoReal(R, 230)}</div>` : `<div class="gartbig">${gearArt(g, isP ? 180 : 230)}<span class="tiny mute">Ilustración orientativa · forma ${isP ? g.forma : "y suela"}</span></div>`}<p style="line-height:1.5;margin-top:-4px">${g.desc}</p>${buyBlock(g)}
-    <div class="grid3" style="margin:14px 0">${specs.map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div style="font-weight:700;margin-top:4px">${String(v)[0].toUpperCase() + String(v).slice(1)}</div></div>`).join("")}</div>
+    <div class="grid3" style="margin:14px 0">${specs.filter(([k, v]) => v !== "" && v != null).map(([k, v]) => `<div class="stat"><div class="k">${k}</div><div style="font-weight:700;margin-top:4px">${String(v)[0].toUpperCase() + String(v).slice(1)}</div></div>`).join("")}</div>
     <div class="card bars">${bars.map(([n, v]) => `<div class="b"><div><span>${n}</span></div><i><b style="width:${Math.max(5, Math.min(100, v * 100))}%;background:#84cc16"></b></i></div>`).join("")}</div>
     ${isP ? "" : `<div class="hint">${svg("info")}<span><b style="color:var(--ink)">Talla y horma:</b> pruébatelas por la tarde y con el calcetín de jugar. Debe quedar un dedo de hueco delante y el pie no debe bailar a los lados. ${g.horma === "ancha" ? "Esta horma es ancha: buena si los pies se te salen por los lados." : g.horma === "estrecha" ? "Esta horma es estrecha: si tienes el pie ancho, mejor otra o media talla más." : "Horma normal: vale para la mayoría de pies."}</span></div>`}
     ${priceBtns(g)}

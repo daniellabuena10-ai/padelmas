@@ -17,7 +17,7 @@ function loadCatalogo() {
   return catLoading;
 }
 // Producto real enlazado a una de nuestras fichas
-function realOf(g) { return CAT && g && CAT.match && CATBY[CAT.match[g.id]] || null; }
+function realOf(g) { if (g && g._r) return CATBY[g._r.i] || g._r; return CAT && g && CAT.match && CATBY[CAT.match[g.id]] || null; }
 function dto(p) { return p.o && p.o > p.p ? Math.round((1 - p.p / p.o) * 100) : 0; }
 function precioReal(p) { return `<span class="num" style="color:var(--ink)">${eur(p.p)}</span>${p.o ? ` <s class="tiny mute">${eur(p.o)}</s>` : ""}${dto(p) >= 5 ? ` <span class="dtob">-${dto(p)}%</span>` : ""}`; }
 function fotoUrl(u, size) { return /cdn\.shopify\.com/.test(u) ? u + (u.includes("?") ? "&" : "?") + "width=" + Math.min(600, Math.ceil(size * 2.5 / 50) * 50) : u; }
