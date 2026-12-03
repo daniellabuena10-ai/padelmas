@@ -31,6 +31,8 @@ async function startSocial2() {
     }
   }
   social.loaded = true;
+  // Recién registrado y aún no está en la comunidad: se lo ofrecemos una vez, sin tener que buscarlo
+  if (!social.me && store && store.kind === "firebase") { let ya = null; try { ya = localStorage.getItem("pm-com-ask"); } catch {} if (!ya) setTimeout(() => { if (social.me || sheetOpen || typeof view === "undefined" || view !== "inicio") return; try { localStorage.setItem("pm-com-ask", "1"); } catch {} openPerfilPublico(); }, 2500); }
   // Si estabas esperando en Comunidad (o en Inicio con el ranking), repintamos ya
   if (typeof view !== "undefined" && (view === "comunidad" || view === "inicio") && !sheetOpen) render();
   // Chats y avisos en tiempo real (para los contadores de la cabecera)
@@ -241,7 +243,8 @@ function openPost(id) {
 function openPerfilPublico() {
   const p = social.me || { nombre: me.name || state.perfil.nombre || "", usuario: "", bio: "", ciudad: "", color: COLORS[Math.floor(Math.random() * COLORS.length)], ocultarInicio: true };
   const sug = (p.nombre || me.email.split("@")[0]).toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g, "").replace(/[^a-z0-9._]/g, "").slice(0, 16);
-  openSheet(social.me ? "Editar perfil público" : "Tu perfil público", `
+  openSheet(social.me ? "Editar perfil público" : "Únete a la comunidad 👥", `
+    ${social.me ? "" : `<p class="small mute" style="margin:-4px 0 14px;line-height:1.45">Elige tu nombre y tu @ y listo: entras en el ranking, puedes unirte a ligas con tus amigos y comentar partidos, palas y zapatillas.</p>`}
     <div style="display:flex;justify-content:center;margin-bottom:12px" id="avPrev">${avatar(p, 72)}</div>
     <div class="seg" id="colSeg" style="justify-content:center">${COLORS.map(c => `<button data-c="${c}" style="width:34px;height:34px;padding:0;border-radius:50%;background:${c};${p.color === c ? "outline:3px solid #fff;outline-offset:2px" : ""}"></button>`).join("")}</div>
     <label class="field">Nombre<input id="ppN" maxlength="40" value="${esc(p.nombre)}"></label>
@@ -250,7 +253,7 @@ function openPerfilPublico() {
     <label class="field">Ciudad (opcional)<input id="ppC" maxlength="40" value="${esc(p.ciudad || "")}"></label>
     <label class="field">Sobre ti (opcional)<textarea id="ppB" rows="2" maxlength="160" placeholder="Juego de revés, 3 días por semana, buscando pala nueva">${esc(p.bio || "")}</textarea></label>
     <label class="check"><input type="checkbox" id="ppZ" ${p.ocultarInicio !== false ? "checked" : ""}> <span><b>Zona privada:</b> ocultar los primeros y últimos 200 m de mis rutas (para que nadie sepa dónde vives)</span></label>
-    <div class="err" id="ppE"></div><button class="btn pri block" id="ppOk">${social.me ? "Guardar" : "Crear perfil"}</button>
+    <div class="err" id="ppE"></div><button class="btn pri block" id="ppOk">${social.me ? "Guardar" : "Unirme a la comunidad"}</button>
     ${social.me ? `<button class="btn block danger" id="ppDel" style="margin-top:10px">Dejar la comunidad</button>` : ""}`, s => {
     let color = p.color;
     $$("[data-c]", s).forEach(b => b.onclick = () => { color = b.dataset.c; $$("[data-c]", s).forEach(x => x.style.outline = x === b ? "3px solid #fff" : "none"); $("#avPrev", s).innerHTML = avatar({ nombre: $("#ppN", s).value || "?", color }, 72); });

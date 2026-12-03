@@ -37,6 +37,7 @@ function vInicio() {
   const band = myPadelBand(); const pala = typeof rpScore === "function" ? rpScore(rpInicioQ()).list : recPala({ nivel: band, estilo: 2, lado: P.lado || null, brazo: false, ligera: false, precio: 0 });
   const w = weekStats(monday(new Date())); const n = nutriToday();
   let html = `<p class="mute" style="margin:-6px 2px 14px">${saludo}${nombre ? ", " + esc(nombre) : ""} 👋</p>`;
+  if (store && store.kind === "firebase" && typeof social !== "undefined" && social.loaded && !social.me) html += `<button class="hcom" id="hCom"><span class="hcomi">👥</span><span style="flex:1;min-width:0;text-align:left"><b>Únete a la comunidad</b><small>Ranking, ligas con tus amigos y opiniones de palas. Te falta un paso: 30 segundos.</small></span><span class="hcomb">Unirme</span></button>`;
   html += typeof inicioHomeHTML === "function" ? inicioHomeHTML() : inicioTiendaHTML(pala);
   if (typeof inicioHomeHTML !== "function") html += "";
   if (typeof partidosPend !== "undefined" && partidosPend.length) html += `<button class="hint" id="hPend" style="width:100%;text-align:left;background:rgba(132,204,22,.1);margin-bottom:14px"><span style="font-size:18px">🎾</span><span style="color:var(--ink)">Te han apuntado en <b>${partidosPend.length} partido${partidosPend.length > 1 ? "s" : ""}</b>. Toca para confirmar.</span></button>`;
@@ -50,7 +51,7 @@ function vInicio() {
 }
 WIRE.inicio = () => {
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
-  on("#hAdd", () => openPadelMatch()); on("#hPad", () => setView("padel")); on("#hTest", openNivelTest); on("#hPend", () => { padelTab = "resumen"; setView("padel"); });
+  on("#hCom", () => openPerfilPublico()); on("#hAdd", () => openPadelMatch()); on("#hPad", () => setView("padel")); on("#hTest", openNivelTest); on("#hPend", () => { padelTab = "resumen"; setView("padel"); });
   on("#hPis", () => { padelTab = "pistas"; setView("padel"); window.scrollTo(0, 0); });
   on("#hLes", () => openLesson(nextLesson().id)); wireInicioTienda(); on("#hFis", () => setView("progreso"));
   on("#hTbAll", () => setView("tablon")); $$("[data-tb]").forEach(b => b.onclick = () => setView("tablon"));
