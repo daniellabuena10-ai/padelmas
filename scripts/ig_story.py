@@ -31,10 +31,15 @@ TOPM = ("bullpadel", "nox", "adidas", "head", "babolat", "siux", "star vie", "st
 of = [p for p in d["p"] if p["c"] == "pala" and not p.get("x") and p.get("f") and dto(p) >= 20 and " + " not in p["n"]
       and not re.search(r"\bjr\b|junior|niñ|nino|kids", p["n"].lower())]
 of.sort(key=lambda p: (0 if (p.get("m") or "").lower().startswith(TOPM) else 1, -dto(p), p["p"]))
+# Productos ya publicados en carruseles o historias: no se repiten (ig/usados_productos.txt)
+USADOS_F = os.path.join(ROOT, "ig", "usados_productos.txt")
+try: USADOS = set() if os.environ.get("PERMITIR_REPES") else {l.split("|")[0].strip() for l in open(USADOS_F, encoding="utf-8") if l.strip()}
+except FileNotFoundError: USADOS = set()
+def clave(p): return re.sub(r"\b(20\d\d)\b.*", "", limpia(p).lower())[:22].strip()
 vistos, top = set(), []
 for p in of:
-    k = re.sub(r"\b(20\d\d)\b.*", "", limpia(p).lower())[:22]
-    if k in vistos: continue
+    k = clave(p)
+    if k in vistos or k in USADOS: continue
     vistos.add(k); top.append(p)
 
 def b64(path, mime): return f"data:{mime};base64," + base64.b64encode(open(path, "rb").read()).decode()
@@ -151,5 +156,8 @@ async def main():
         await pg.wait_for_timeout(800)
         os.makedirs(os.path.dirname(os.path.join(ROOT, out)) or ".", exist_ok=True)
         await pg.screenshot(path=os.path.join(ROOT, out), type="jpeg", quality=88); await br.close()
+    if tipo in ("oferta", "ofertas3") and not os.environ.get("STORY_FAKEIMG"):
+        with open(USADOS_F, "a", encoding="utf-8") as fh:
+            for p, _ in sel: fh.write(clave(p) + " | " + os.path.basename(out) + " | " + p["n"] + "\n")
     print(json.dumps(info, ensure_ascii=False))
 asyncio.run(main())

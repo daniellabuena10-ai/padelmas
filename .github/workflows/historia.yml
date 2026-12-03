@@ -24,6 +24,6 @@ jobs:
         run: |
           git config user.name "padelmas-bot"
           git config user.email "holapadelmas@gmail.com"
-          git add "${{ inputs.salida }}"
+          git add "${{ inputs.salida }}" ig/usados_productos.txt
           git commit -q -m "Instagram: historia ${{ inputs.tipo }}"
           for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
