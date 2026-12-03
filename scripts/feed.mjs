@@ -101,6 +101,8 @@ let prods = raw.map(r => {
   return p;
 }).filter(p => p.n && p.url && p.img && p.precio && p.cat);
 
+// (temporal) muestras de descripción de palas, para ver el formato de la ficha técnica
+for (const p of prods.filter(p => p.cat === "pala").slice(0, 8)) console.log("FICHA|" + p.n + "|" + p.txt.replace(/\s+/g, " ").slice(0, 1800));
 // quita repetidos (misma pala en varias tallas/colores): se queda con el más barato en stock
 const seen = new Map();
 for (const p of prods) { const k = p.cat + "|" + norm(p.n).replace(/\b(talla|size|t)\s*\S+$/, ""); const o = seen.get(k);
