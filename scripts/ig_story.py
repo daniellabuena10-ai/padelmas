@@ -115,6 +115,23 @@ elif tipo == "ofertas3":
     <div style="position:absolute;top:620px;left:80px;right:80px">{rows}</div>
     <div class="foot"><span class="url">padelmas.club</span><p>Todas las<br>ofertas 👆</p></div>
     <div class="fine">Precios en Padel Market a {fecha}. Pueden cambiar.</div>'''
+elif tipo == "encuesta":
+    # Encuesta "¿Qué forma de pala usas?": una pala real de cada forma (según su ficha técnica), de marcas conocidas
+    sel = []
+    for fm in ("r", "l", "d"):
+        cand = [p for p in top if p.get("t") and p["t"][0] == fm and (p.get("m") or "").lower().startswith(TOPM)] or [p for p in top if p.get("t") and p["t"][0] == fm]
+        got = con_foto(cand, 1)
+        if not got: sys.exit("Sin foto para la forma " + fm)
+        sel += got
+    nom = {"r": "Redonda", "l": "Lágrima", "d": "Diamante"}
+    cols = "".join(f'''<div style="flex:1;text-align:center"><div class="blob" style="height:470px;border-radius:40px;background:#fff"><img src="{f}"></div>
+      <div style="font-size:52px;font-weight:900;margin-top:24px;color:#d4ff3a">{nom[p["t"][0]]}</div>
+      <div style="font-size:26px;font-weight:700;color:#94a3b8;margin-top:6px;line-height:1.2">{html.escape((p.get("m") or "").title())}<br>{html.escape(" ".join(w for i, w in enumerate(limpia(p).split()) if len(" ".join(limpia(p).split()[:i + 1])) <= 22))}</div></div>''' for p, f in sel)
+    body = f'''<div class="top">{logo}<span class="chip">Encuesta</span></div>
+    <h1 style="position:absolute;top:290px;left:80px;right:80px;font-size:132px">¿Qué forma<br>de pala <span style="color:#d4ff3a">usas tú?</span></h1>
+    <div style="position:absolute;top:730px;left:60px;right:60px;display:flex;gap:30px">{cols}</div>
+    <div style="position:absolute;top:1480px;left:0;right:0;text-align:center;font-size:52px;font-weight:900;color:#94a3b8">👇 Vota aquí 👇</div>
+    <div class="fine" style="text-align:center">¿No sabes cuál es la tuya? padelmas.club</div>'''
 elif tipo == "recomendador":
     sel = con_foto(top, 1)
     ph = f'<div class="blob" style="position:absolute;bottom:300px;right:70px;width:320px;height:400px;transform:rotate(6deg)"><img src="{sel[0][1]}"></div>' if sel else ""
