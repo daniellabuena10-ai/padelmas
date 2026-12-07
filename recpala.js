@@ -4,7 +4,7 @@
 const RP_KEY = "pm-recpala";
 function rpSaved() { try { return JSON.parse(localStorage.getItem(RP_KEY) || "null"); } catch { return null; } }
 function rpSave(q) {
-  const o = { nivel: q.nivel, estilo: q.estilo, lado: q.lado, extras: [...q.extras], precio: q.precio, texto: q.texto || "", t: Date.now() };
+  const o = { nivel: q.nivel, estilo: q.estilo, lado: q.lado, extras: [...q.extras], marcas: q.marcas || [], precio: q.precio, texto: q.texto || "", t: Date.now() };
   try { localStorage.setItem(RP_KEY, JSON.stringify(o)); } catch {}
   try { if (typeof me !== "undefined" && me && me.uid && typeof savePerfil === "function") savePerfil({ recPala: (typeof saludOk === "function" && saludOk()) ? o : { ...o, extras: o.extras.filter(x => x !== "codo" && x !== "hombro"), texto: "" } }); } catch {}
 }
@@ -59,6 +59,9 @@ function rpScore(q) {
   const base = typeof CAT !== "undefined" && CAT && typeof realOf === "function" && TODAS.some(p => realOf(p)) ? TODAS.filter(p => realOf(p)) : TODAS;
   // Con molestias o si la pala le pesa, descartamos lo que le haría daño (si quedan opciones suficientes)
   let pool = base;
+  const mk = x => String(x || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+  const MARC = (q.marcas || []).map(mk);
+  if (MARC.length) { const f = pool.filter(p => MARC.includes(mk(p.marca))); if (f.length) pool = f; }
   if (brazo) { const f = pool.filter(p => p.forma !== "diamante" && p.balance <= 2.4 && p.dureza <= 2.3); if (f.length >= 5) pool = f; }
   if (ligera) { const f = pool.filter(p => p.peso <= 355); if (f.length >= 5) pool = f; }
   const L = pool.map(p => {
@@ -88,7 +91,7 @@ function rpScore(q) {
   // Variedad: en los primeros puestos, no dos versiones de la misma familia (p. ej. Metalbone y Metalbone HRD) ni más de 2 de la misma marca
   const fam = x => (x.s.marca + " " + x.s.modelo).toLowerCase().split(/\s+/).slice(0, 2).join(" ");
   const top8 = [], resto = [], fams = new Set(), marcas = {};
-  for (const x of L) { const f = fam(x), mk = x.s.marca.toLowerCase(); if (top8.length < 8 && !fams.has(f) && (marcas[mk] || 0) < 2) { top8.push(x); fams.add(f); marcas[mk] = (marcas[mk] || 0) + 1; } else resto.push(x); }
+  for (const x of L) { const f = fam(x), mk = x.s.marca.toLowerCase(); if (top8.length < 8 && !fams.has(f) && (marcas[mk] || 0) < (MARC.length ? Math.max(2, Math.ceil(8 / MARC.length)) : 2)) { top8.push(x); fams.add(f); marcas[mk] = (marcas[mk] || 0) + 1; } else resto.push(x); }
   L.splice(0, L.length, ...top8, ...resto);
   const top = L[0] ? L[0].sc : 1, low = L[Math.min(L.length - 1, 14)] ? L[Math.min(L.length - 1, 14)].sc : 0;
   L.forEach((x, i) => { x.pct = Math.max(55, Math.min(98, Math.round(98 - (top - x.sc) / Math.max(.5, top - low) * 40))); if (i === 0) x.pct = Math.max(x.pct, 94); });
@@ -123,6 +126,7 @@ const RP_STEPS = [
     ["codo", "💪", "Molestias de codo", ""], ["hombro", "🩹", "Molestias de hombro", ""],
     ["ligera", "🪶", "Prefiero una pala ligera", ""], ["fuerte", "⚡", "Pego muy fuerte", ""],
     ["horas", "⏱️", "Juego muchas horas", ""]] },
+  { k: "marcas", brands: true, t: "¿Tienes marca favorita?", s: "Elige una o varias. Si te da igual, sigue y te enseñamos todas." },
   { k: "precio", t: "¿Cuánto quieres gastar?", s: "Te enseñamos el precio de hoy, con descuentos.", opts: [
     [1, "💶", "Hasta 100 €", "Buena pala sin gastar mucho."],
     [2, "💳", "Hasta 200 €", "El punto ideal calidad-precio."],
@@ -132,12 +136,22 @@ const RP_STEPS = [
 ];
 const RP_SUG = ["Se me escapan las bolas por el fondo", "Me falta potencia en el remate", "Vengo del tenis", "Mi pala actual me pesa", "Me duele el codo al jugar", "Busco algo barato para empezar", "Me gusta Bullpadel", "Juego casi todos los días"];
 
+const RP_MARCAS0 = ["Bullpadel", "Adidas", "Nox", "Head", "Siux", "Babolat", "Wilson", "Royal Padel", "Lok", "StarVie", "Kombat"];
+function rpMarcas() {
+  try {
+    const T = PALAS.concat(typeof palasAuto === "function" ? palasAuto() : []);
+    const B = typeof CAT !== "undefined" && CAT && typeof realOf === "function" ? T.filter(p => realOf(p)) : T;
+    const c = {}, nom = {}; B.forEach(p => { const k = String(p.marca || "").toLowerCase().replace(/[^a-z0-9]/g, ""); if (!k) return; c[k] = (c[k] || 0) + 1; if (!nom[k] || (/^[a-z]/.test(nom[k]) && /^[A-Z]/.test(p.marca))) nom[k] = p.marca; });
+    const L = Object.entries(c).filter(([, n]) => n >= 2).sort((a, b) => b[1] - a[1]).map(([k]) => nom[k]);
+    return L.length >= 4 ? L.slice(0, 14) : RP_MARCAS0;
+  } catch { return RP_MARCAS0; }
+}
 let rpQ = null;
 function openRecPala(stepIx) {
   if (typeof stepIx !== "number") stepIx = undefined;
   if (!rpQ || stepIx === undefined) {
     const s = rpSaved(); const P = (state.perfil && state.perfil.padel) || {};
-    rpQ = s ? { ...s, extras: new Set(s.extras || []) } : { nivel: myPadelBand(), estilo: 2, lado: P.lado || "", extras: new Set(), precio: 0, texto: "" };
+    rpQ = s ? { ...s, extras: new Set(s.extras || []), marcas: s.marcas || [] } : { nivel: myPadelBand(), estilo: 2, lado: P.lado || "", extras: new Set(), marcas: [], precio: 0, texto: "" };
     stepIx = 0;
   }
   const st = RP_STEPS[stepIx], n = RP_STEPS.length;
@@ -148,12 +162,16 @@ function openRecPala(stepIx) {
       <div class="tiny mute" style="margin:0 2px 8px">Ideas para empezar (toca para añadir):</div>
       <div class="chips" id="rpSug">${RP_SUG.map(x => `<button class="chip" data-s="${esc(x)}">+ ${esc(x)}</button>`).join("")}</div>
       <div id="rpTx" style="margin-top:10px"></div>`;
+  } else if (st.brands) {
+    const sel = new Set(rpQ.marcas || []);
+    body = `<button class="rwopt${sel.size ? "" : " on"}" id="rpAll" style="margin-bottom:10px"><span class="rwic">🎾</span><span class="rwtx"><b>Todas las marcas</b><small>Que salga la mejor para mí, sea de la marca que sea.</small></span></button>
+      <div class="rwbrands">${rpMarcas().map(m => `<button class="rwbrand${sel.has(m) ? " on" : ""}" data-m="${esc(m)}">${esc(m)}</button>`).join("")}</div>`;
   } else {
     const cur = rpQ[st.k];
     body = `<div class="rwopts${st.multi ? " multi" : ""}">${st.opts.map(([v, ic, t, d]) => { const on = st.multi ? cur.has(v) : cur === v; return `<button class="rwopt${on ? " on" : ""}" data-v="${esc(String(v))}"><span class="rwic">${ic}</span><span class="rwtx"><b>${t}</b>${d ? `<small>${d}</small>` : ""}</span>${st.multi ? `<span class="rwck">${on ? "✓" : ""}</span>` : ""}</button>`; }).join("")}</div>`;
     if (st.k === "nivel" && state.perfil && state.perfil.padel && state.perfil.padel.nivel0 && typeof computeNivel === "function") body = `<div class="hint" style="margin-bottom:10px">${svg("info")}<span>Según tus partidos en Pádel+ tu nivel es <b style="color:var(--ink)">${fmtNivel(computeNivel().nivel)}</b>.</span></div>` + body;
   }
-  const foot = `<div class="rwfoot">${stepIx > 0 ? `<button class="btn" id="rpBack">← Atrás</button>` : `<span></span>`}${st.multi || st.free ? `<button class="btn" id="rpNext" style="background:var(--ink);color:#fff;border:0">${stepIx === n - 1 ? "Ver mis palas" : "Siguiente →"}</button>` : ""}</div>`;
+  const foot = `<div class="rwfoot">${stepIx > 0 ? `<button class="btn" id="rpBack">← Atrás</button>` : `<span></span>`}${st.multi || st.free || st.brands ? `<button class="btn" id="rpNext" style="background:var(--ink);color:#fff;border:0">${stepIx === n - 1 ? "Ver mis palas" : "Siguiente →"}</button>` : ""}</div>`;
   (sheetFull(), openSheet)(stepIx === 0 ? "Tu pala ideal" : `Paso ${stepIx + 1} de ${n}`, `${prog}<h3 class="rwq">${st.t}</h3><p class="small mute" style="margin:2px 0 14px;line-height:1.45">${st.s}</p>${body}${foot}`, s => {
     const go = i => i >= n ? rpResultados() : openRecPala(i);
     if (st.free) {
@@ -161,6 +179,12 @@ function openRecPala(stepIx) {
       const upd = () => { rpQ.texto = ta.value; const a = rpLeeTexto(ta.value); out.innerHTML = a.notas.length ? `<div class="tiny" style="font-weight:700;color:var(--vt);margin-bottom:6px">✓ Lo tendremos en cuenta:</div><div class="chips">${a.notas.map(x => `<span class="chip l">${esc(x)}</span>`).join("")}</div>` : ""; };
       ta.oninput = upd; upd();
       $$("#rpSug [data-s]", s).forEach(b => b.onclick = () => { const v = b.dataset.s; ta.value = (ta.value.trim() ? ta.value.trim().replace(/[.,]?$/, ". ") : "") + v + "."; upd(); b.remove(); });
+    } else if (st.brands) {
+      const all = $("#rpAll", s), bs = $$(".rwbrand", s);
+      const sync = () => { all.classList.toggle("on", !rpQ.marcas.length); bs.forEach(b => b.classList.toggle("on", rpQ.marcas.includes(b.dataset.m))); $("#rpNext", s).textContent = rpQ.marcas.length ? `Seguir con ${rpQ.marcas.length === 1 ? rpQ.marcas[0] : rpQ.marcas.length + " marcas"} →` : "Siguiente →"; };
+      all.onclick = () => { rpQ.marcas = []; sync(); setTimeout(() => go(stepIx + 1), 180); };
+      bs.forEach(b => b.onclick = () => { const m = b.dataset.m; rpQ.marcas = rpQ.marcas.includes(m) ? rpQ.marcas.filter(x => x !== m) : [...rpQ.marcas, m]; sync(); });
+      sync();
     } else {
       $$(".rwopt", s).forEach(b => b.onclick = () => {
         let v = b.dataset.v; if (st.k === "nivel" || st.k === "estilo" || st.k === "precio") v = +v;
@@ -178,7 +202,7 @@ function rpResultados() {
   rpSave(rpQ);
   const R = rpScore(rpQ); const [h, ...rest] = R.list; if (!h) return;
   const resumen = [NIVL[R.nivel], ["", "Control", "Polivalente", "Ataque"][rpQ.estilo], rpQ.lado === "drive" ? "Drive" : rpQ.lado === "reves" ? "Revés" : null,
-    R.brazo ? "Cuidando el brazo" : null, R.ligera ? "Ligera" : null, ["", "Hasta 100 €", "Hasta 200 €", "Gama alta", ""][rpQ.precio] || null].filter(Boolean);
+    (rpQ.marcas || []).length ? rpQ.marcas.join(" · ") : null, R.brazo ? "Cuidando el brazo" : null, R.ligera ? "Ligera" : null, ["", "Hasta 100 €", "Hasta 200 €", "Gama alta", ""][rpQ.precio] || null].filter(Boolean);
   const foto = (x, sz) => x.r ? fotoReal(x.r, sz) : palaArt(x.s, sz * .85);
   const precio = x => x.r ? `<span style="white-space:nowrap"><span class="num" style="font-size:22px;color:var(--ink)">${eur(x.r.p)}</span>${x.r.o && x.r.o > x.r.p ? ` <s class="tiny mute">${eur(x.r.o)}</s>` : ""}</span>` : `<span class="small mute">${priceTxt(x.s)}</span>`;
   const comprar = (x, big) => `<a class="btn buy${big ? " block" : ""}" href="${esc(buyUrl(x.s))}" target="_blank" rel="noopener sponsored" style="${big ? "" : "padding:10px 12px;font-size:14px"}">${svg("cart")}${big ? "Comprar en Padel Market" : "Comprar"}</a>`;
