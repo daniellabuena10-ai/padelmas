@@ -1,0 +1,104 @@
+[
+ {
+  "i": 0,
+  "name": "landing",
+  "tap": [
+   195.0,
+   362.53125
+  ]
+ },
+ {
+  "i": 1,
+  "name": "paso0",
+  "tap": [
+   195.0,
+   293.1875
+  ]
+ },
+ {
+  "i": 2,
+  "name": "paso1",
+  "tap": [
+   195.0,
+   290.421875
+  ]
+ },
+ {
+  "i": 3,
+  "name": "paso2",
+  "tap": [
+   195.0,
+   284.890625
+  ]
+ },
+ {
+  "i": 4,
+  "name": "paso3",
+  "tap": [
+   195.0,
+   269.890625
+  ]
+ },
+ {
+  "i": 5,
+  "name": "paso3_sel",
+  "tap": [
+   286.5,
+   617.0859375
+  ]
+ },
+ {
+  "i": 6,
+  "name": "paso4",
+  "tap": [
+   195.0,
+   209.953125
+  ]
+ },
+ {
+  "i": 7,
+  "name": "paso5",
+  "tap": [
+   195.0,
+   284.890625
+  ]
+ },
+ {
+  "i": 8,
+  "name": "paso6",
+  "tap": null
+ },
+ {
+  "i": 9,
+  "name": "paso6_texto",
+  "tap": [
+   286.5,
+   690.7421875
+  ]
+ },
+ {
+  "i": 10,
+  "name": "paso7",
+  "tap": null
+ },
+ {
+  "i": 11,
+  "name": "resultado",
+  "tap": null
+ },
+ {
+  "i": 12,
+  "name": "resultado_scroll0",
+  "tap": null
+ },
+ {
+  "i": 13,
+  "name": "resultado_scroll1",
+  "tap": null
+ },
+ {
+  "i": 14,
+  "name": "resultado_scroll2",
+  "tap": null
+ }
+]
