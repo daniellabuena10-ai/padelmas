@@ -1,7 +1,7 @@
 name: Capturas de la app (vídeo)
 on: workflow_dispatch
 permissions:
-  contents: read
+  contents: write
 jobs:
   capturar:
     runs-on: ubuntu-latest
@@ -11,5 +11,11 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python scripts/app_demo.py
-      - uses: actions/upload-artifact@v4
-        with: { name: demo, path: demo/ }
+      - name: Guardar en rama aparte (no toca la web)
+        run: |
+          git config user.name "padelmas-bot"; git config user.email "holapadelmas@gmail.com"
+          git checkout --orphan demo-capturas
+          git rm -rf -q --cached .
+          git add demo/
+          git commit -q -m "Capturas de la app"
+          git push -f -q origin demo-capturas
