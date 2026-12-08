@@ -115,6 +115,6 @@ function wireOutfits(root) {
 function openRopaGuest() {
   openSheet("Ropa de pádel", (typeof ropaTopHTML === "function" && ropaTopHTML(outfitG) ? `<div class="sec" style="margin-top:0">Ropa de pádel con descuento</div>${ropaTopHTML(outfitG, 6)}<div class="sec">Qué ponerte según la estación</div>` : "") + outfitsHTML() + (window.guest && !(me && me.uid) ? `<button class="btn pri block" id="ogUp" style="margin-top:6px">Crear cuenta gratis</button>` : ""), s => {
     wireOutfits(s); $$("[data-og]", s).forEach(b => b.onclick = () => { outfitG = b.dataset.og; openRopaGuest(); });
-    const u = $("#ogUp", s); if (u) u.onclick = () => { closeSheet(); $("#goUp").click(); };
+    const u = $("#ogUp", s); if (u) u.onclick = () => { closeSheet(); $("#goUp3").click(); };
   });
 }

@@ -241,7 +241,7 @@ function rpResultados() {
     wireGearRows(s);
     $("#rAgain", s).onclick = () => openRecPala(0);
     const sh = $("#rShare", s); if (sh) sh.onclick = async () => { const txt = `Mi pala ideal según Pádel+: ${h.s.marca} ${h.s.modelo} (${h.pct}% para mí). ¿Cuál es la tuya? 👉 https://padelmas.club`; try { if (navigator.share) await navigator.share({ text: txt }); else { await navigator.clipboard.writeText(txt); toast("Copiado"); } } catch {} };
-    const u = $("#rUp", s); if (u) u.onclick = () => { try { localStorage.setItem("pm-rp-pend", "1"); } catch {} closeSheet(); if (typeof show === "function") show("up"); else $("#goUp").click(); };
+    const u = $("#rUp", s); if (u) u.onclick = () => { try { localStorage.setItem("pm-rp-pend", "1"); } catch {} closeSheet(); if (typeof show === "function") show("up"); else $("#goUp3").click(); };
   });
 }
 
