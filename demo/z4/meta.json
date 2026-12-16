@@ -1,0 +1,111 @@
+{
+ "meta": [
+  {
+   "i": 0,
+   "name": "landing",
+   "tap": null
+  },
+  {
+   "i": 1,
+   "name": "paso0",
+   "tap": [
+    195.0,
+    335.546875
+   ]
+  },
+  {
+   "i": 2,
+   "name": "paso0_sel",
+   "tap": null
+  },
+  {
+   "i": 3,
+   "name": "paso1",
+   "tap": [
+    195.0,
+    207.1875
+   ]
+  },
+  {
+   "i": 4,
+   "name": "paso1_sel",
+   "tap": null
+  },
+  {
+   "i": 5,
+   "name": "paso2",
+   "tap": [
+    195.0,
+    484.515625
+   ]
+  },
+  {
+   "i": 6,
+   "name": "paso2_sel",
+   "tap": [
+    286.5,
+    567.7109375
+   ]
+  },
+  {
+   "i": 7,
+   "name": "paso3",
+   "tap": [
+    195.0,
+    186.890625
+   ]
+  },
+  {
+   "i": 8,
+   "name": "paso3_sel",
+   "tap": null
+  },
+  {
+   "i": 9,
+   "name": "paso4",
+   "tap": [
+    195.0,
+    284.890625
+   ]
+  },
+  {
+   "i": 10,
+   "name": "paso4_sel",
+   "tap": null
+  },
+  {
+   "i": 11,
+   "name": "resultado",
+   "tap": null
+  },
+  {
+   "i": 12,
+   "name": "resultado_scroll0",
+   "tap": null
+  },
+  {
+   "i": 13,
+   "name": "resultado_scroll1",
+   "tap": null
+  },
+  {
+   "i": 14,
+   "name": "resultado_scroll2",
+   "tap": null
+  }
+ ],
+ "result": "🥇 Tus zapatillas ideales | -15% | BABOLAT | MOVEA 2 MEN Blue SS26 | 98% para ti | Suela omni: máximo agarre | Suela muy resistente | Ahora con un 15% de descuento",
+ "profile": {
+  "id": "z4",
+  "kind": "zapa",
+  "single": [
+   1,
+   0,
+   0,
+   1
+  ],
+  "extras": [
+   3
+  ]
+ }
+}
