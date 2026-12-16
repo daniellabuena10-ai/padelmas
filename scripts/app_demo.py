@@ -10,7 +10,11 @@ async def run(p, prof):
         await pg.screenshot(path=f"{OUT}/{len(META):02d}_{name}.png"); META.append({"i": len(META), "name": name, "tap": tap})
     br = await p.chromium.launch(); ctx = await br.new_context(**p.devices["iPhone 13"], locale="es-ES"); pg = await ctx.new_page()
     await pg.goto("https://padelmas.club/", wait_until="networkidle"); await pg.wait_for_timeout(2500)
-    await shot(pg, "landing"); b = pg.locator("#goPala"); META[-1]["tap"] = await center(b); await b.click(); await pg.wait_for_timeout(1200)
+    await shot(pg, "landing")
+    if prof.get("kind") == "zapa":
+        await pg.evaluate("(async()=>{if(typeof loadCatalogo==='function')await loadCatalogo();openRecZapa()})()"); await pg.wait_for_timeout(1500)
+    else:
+        b = pg.locator("#goPala"); META[-1]["tap"] = await center(b); await b.click(); await pg.wait_for_timeout(1200)
     single = list(prof["single"])
     for step in range(14):
         if await pg.locator("#sheet .rwhero").count(): break
@@ -25,7 +29,7 @@ async def run(p, prof):
         if multi:
             for k in prof.get("extras", []):
                 l = opts.nth(k); META[-1]["tap"] = await center(l); await l.click(); await pg.wait_for_timeout(300)
-            await shot(pg, f"paso{step}_sel"); l = pg.locator("#rpNext"); META[-1]["tap"] = await center(l); await l.click(); await pg.wait_for_timeout(900); continue
+            await shot(pg, f"paso{step}_sel"); l = pg.locator("#rpNext, #zqN").first; META[-1]["tap"] = await center(l); await l.click(); await pg.wait_for_timeout(900); continue
         if n:
             k = min(single.pop(0) if single else 0, n - 1); l = opts.nth(k); META[-1]["tap"] = await center(l)
             await l.click(); await pg.wait_for_timeout(90); await shot(pg, f"paso{step}_sel"); await pg.wait_for_timeout(900); continue
