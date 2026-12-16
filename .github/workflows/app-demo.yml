@@ -1,5 +1,10 @@
 name: Capturas de la app (vídeo)
-on: workflow_dispatch
+on:
+  workflow_dispatch:
+    inputs:
+      profiles:
+        description: perfiles JSON
+        required: false
 permissions:
   contents: write
 jobs:
@@ -11,6 +16,8 @@ jobs:
         with: { python-version: "3.12" }
       - run: pip install playwright && python -m playwright install --with-deps chromium
       - run: python scripts/app_demo.py
+        env:
+          PROFILES: ${{ inputs.profiles }}
       - name: Guardar en rama aparte (no toca la web)
         run: |
           git config user.name "padelmas-bot"; git config user.email "holapadelmas@gmail.com"
