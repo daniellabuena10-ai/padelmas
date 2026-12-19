@@ -329,6 +329,7 @@ a.btn,a.item{text-decoration:none;color:inherit}
 .rwimg{position:relative;display:grid;place-items:center;background:#fff;border-radius:18px;min-height:200px;margin-bottom:10px}
 .rwmatch{display:flex;align-items:center;gap:10px;margin:10px 0 6px}.rwmatch div{flex:1;height:9px;border-radius:9px;background:var(--card2);overflow:hidden}.rwmatch i{display:block;height:100%;background:linear-gradient(90deg,#a3e635,#65a30d);border-radius:9px}.rwmatch b{font-size:14px;color:var(--vt);white-space:nowrap}
 .rwwhy{list-style:none;margin:8px 0 0;padding:0}.rwwhy li{position:relative;padding-left:24px;margin:6px 0;font-size:14.5px;line-height:1.35}.rwwhy li::before{content:"✓";position:absolute;left:0;top:0;width:18px;height:18px;border-radius:6px;background:rgba(132,204,22,.2);color:var(--vt);font-weight:900;font-size:12px;display:grid;place-items:center}
+.bpbar{display:flex;align-items:center;gap:10px;width:100%;margin:0 0 12px;padding:14px 16px;border-radius:16px;border:1px solid var(--line2);background:var(--card);color:var(--mute);font:inherit;font-size:15px;text-align:left;cursor:pointer}.bpbar svg{width:18px;height:18px;flex:0 0 auto}
 .rwalt{display:flex;gap:12px;align-items:center;background:var(--card);border:1px solid var(--line);border-radius:18px;padding:10px;margin-bottom:8px}
 .rwaltimg{width:86px;height:86px;flex:none;border-radius:14px;background:#fff;display:grid;place-items:center;overflow:hidden;border:0;padding:0}
 .ligahero{text-align:center;background:radial-gradient(260px 140px at 50% -20%,rgba(190,242,100,.45),transparent 70%),var(--card);border:1px solid var(--line);border-radius:24px;padding:22px 18px;box-shadow:0 6px 22px rgba(15,23,42,.06);margin-bottom:6px}
@@ -487,6 +488,7 @@ body:has(#auth:not([hidden]) #land:not([hidden])){background:#0f172a!important}
     </div>
     </div>
     <div class="lcards">
+      <button class="lc" id="goBus"><span>🔎</span><div><b>Busca una pala</b><small>Su ficha técnica y el mejor precio de hoy</small></div><i>›</i></button>
       <button class="lc" id="goZap"><span>👟</span><div><b>Tus zapatillas</b><small>Espiga u omni, según tu pista y tu pie</small></div><i>›</i></button>
       <div class="lc"><span>🔥</span><div><b>Ofertas de hasta -60%</b><small>Palas, zapatillas y paleteros, con el precio de hoy</small></div></div>
       <button class="lc" id="goRopa"><span>👕</span><div><b>Ropa de hombre y mujer</b><small>Camisetas, sudaderas, pantalones, faldas…</small></div><i>›</i></button>

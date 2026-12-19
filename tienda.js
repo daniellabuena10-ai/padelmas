@@ -58,10 +58,10 @@ function tiendaHTML(fija) {
     ${tdCat === "ropa" ? `<div id="tdR">${ropaCarpetasHTML()}</div>` : ""}
     ${tdCat === "ropa" || tdCat === "zapa" ? `<div class="seg" id="tdG" style="margin-bottom:10px">${[["", "Todo"], ["m", "Mujer"], ["h", "Hombre"]].map(([k, n]) => `<button data-g="${k}" class="${tdGen === k ? "on" : ""}">${n}</button>`).join("")}</div>` : ""}
     <p class="tiny mute" style="margin:0 2px 8px">${tot.toLocaleString("es-ES")} resultados</p>
-    <div class="tdgrid">${L.map(p => `<a class="tdcard" href="${esc(p.u)}" target="_blank" rel="noopener sponsored" data-out="${esc(p.i)}">
+    <div class="tdgrid">${L.map(p => `<a class="tdcard" href="${esc(p.u)}" target="_blank" rel="noopener sponsored" data-out="${esc(p.i)}"${p.c === "pala" ? ` data-fp="${esc(p.i)}"` : ""}>
       <div class="tdimg">${fotoReal(p, 130)}${dto(p) >= 5 ? `<span class="dtob" style="position:absolute;top:8px;left:8px">-${dto(p)}%</span>` : ""}</div>
       <div class="tiny mute" style="margin-top:8px">${esc(p.m || "")}</div><div class="tdname">${esc(limpiaNombre(p.n, p.m))}</div>
-      <div style="margin-top:4px"><span class="num" style="color:var(--ink);font-size:17px">${eur(p.p)}</span>${p.o ? ` <s class="tiny mute">${eur(p.o)}</s>` : ""}</div><span class="buyrow" style="margin-top:8px;justify-content:center">${svg("cart")}Comprar</span></a>`).join("")}</div>
+      <div style="margin-top:4px"><span class="num" style="color:var(--ink);font-size:17px">${eur(p.p)}</span>${p.o ? ` <s class="tiny mute">${eur(p.o)}</s>` : ""}</div><span class="buyrow" style="margin-top:8px;justify-content:center">${p.c === "pala" ? "Ver ficha" : svg("cart") + "Comprar"}</span></a>`).join("")}</div>
     ${tot > tdN ? `<button class="btn block" id="tdMas" style="margin-top:10px">Ver más</button>` : ""}
     <p class="tiny mute" style="text-align:center;margin:12px 0 4px">🤝 Enlaces de afiliado: si compras, Pádel+ recibe una comisión sin coste para ti. Precios y stock de ${esc(CAT.tienda)}, actualizados a diario.</p>`;
 }
@@ -78,6 +78,7 @@ function wireTienda(root) {
   $$("#tdG [data-g]", root).forEach(b => b.onclick = () => { tdGen = b.dataset.g; tdN = 30; render(); });
   $$("#tdS [data-s]", root).forEach(b => b.onclick = () => { tdSuela = tdSuela === b.dataset.s ? "" : b.dataset.s; tdN = 30; render(); });
   { const zq = $("#zsQuiz", root); if (zq) zq.onclick = () => openRecZapa(); }
+  $$("[data-fp]", root).forEach(a => a.onclick = e => { e.preventDefault(); openPalaFicha(a.dataset.fp); });
   $$("#tdR [data-r]", root).forEach(b => b.onclick = () => { tdTipo = tdTipo === b.dataset.r ? "" : b.dataset.r; tdN = 30; render(); });
   const q = $("#tdQ", root); if (q) { let t; q.oninput = () => { clearTimeout(t); t = setTimeout(() => { tdQ = q.value; tdN = 30; render(); setTimeout(() => { const n = $("#tdQ"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }, 0); }, 350); }; }
   const o = $("#tdO", root); if (o) o.onchange = () => { tdOrden = o.value; render(); };
@@ -141,4 +142,48 @@ function wireInicioTienda() {
   const on = (id, f) => { const e = $(id); if (e) e.onclick = f; };
   on("#hLiga", () => { padelTab = "ligas"; setView("padel"); }); on("#hRec", () => { gearSeg = "palas"; openRecPala(); }); on("#hShop", () => { gearSeg = "tienda"; tdCat = "pala"; setView("material"); });
   on("#hOfAll", () => { gearSeg = "tienda"; tdCat = "pala"; tdQ = ""; tdGen = ""; tdOrden = "oferta"; setView("material"); window.scrollTo(0, 0); });
+}
+// ---------- Buscador de palas con ficha técnica ----------
+let bpQ = "";
+function palaGearId(p) {
+  const cur = Object.entries((CAT && CAT.match) || {}).find(([, v]) => v === p.i);
+  if (cur && typeof PALAS !== "undefined" && PALAS.some(x => x.id === cur[0])) return cur[0];
+  return p.t ? "pala_x" + p.i : null;
+}
+function openPalaFicha(pid) {
+  const p = CAT && CAT.p.find(x => x.i === pid); if (!p) return;
+  const gid = palaGearId(p);
+  if (gid && typeof openGear === "function" && gearOf(gid)) return openGear(gid);
+  openSheet(limpiaNombre(p.n, p.m), `<div class="gartbig" style="background:#fff">${fotoReal(p, 230)}${dto(p) >= 5 ? `<span class="dtob" style="position:absolute;top:10px;right:10px">-${dto(p)}%</span>` : ""}</div>
+    <div class="tiny mute" style="text-transform:uppercase;letter-spacing:.4px;font-weight:700">${esc(p.m || "")}</div>
+    <div style="font-size:21px;font-weight:900;line-height:1.15;margin-bottom:10px">${esc(limpiaNombre(p.n, p.m))}</div>
+    <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px"><span class="num" style="font-size:24px;color:var(--ink)">${eur(p.p)}</span>${p.o && p.o > p.p ? `<s class="tiny mute">${eur(p.o)}</s>` : ""}</div>
+    <a class="btn buy block" href="${esc(p.u)}" target="_blank" rel="noopener sponsored">${svg("cart")}Comprar en Padel Market</a>
+    <div class="hint" style="margin-top:12px">${svg("info")}<span>Todavía no tenemos la ficha técnica completa de esta pala. Haz el test y te decimos si encaja con tu juego.</span></div>
+    <button class="btn block" id="bpTest" style="margin-top:10px">Hacer el test de 1 minuto</button>`, s => { const t = $("#bpTest", s); if (t) t.onclick = () => { closeSheet(); openRecPala(); }; });
+}
+function bpResultados(q) {
+  const qs = norm2(q).split(/\s+/).filter(Boolean);
+  const F = { l: "Lágrima", d: "Diamante", r: "Redonda" };
+  let L = CAT.p.filter(p => p.c === "pala" && !p.x && (!qs.length || (s => qs.every(w => s.includes(w)))(norm2(`${p.m} ${p.n}`))));
+  const yr = p => +((p.n.match(/\b20(2\d)\b/) || [])[1] || 0);
+  L.sort((a, b) => (b.t ? 1 : 0) - (a.t ? 1 : 0) || yr(b) - yr(a) || dto(b) - dto(a) || a.p - b.p);
+  const tot = L.length; L = L.slice(0, 40);
+  if (!L.length) return `<p class="mute" style="text-align:center;margin:24px 0">No encontramos esa pala. Prueba solo con la marca o una palabra del modelo.</p>`;
+  return `<p class="tiny mute" style="margin:0 2px 8px">${tot} palas${tot > 40 ? " · enseñamos las 40 primeras, afina la búsqueda" : ""}</p>` + L.map(p => `<button class="rwalt" data-bp="${esc(p.i)}" style="width:100%;text-align:left;border:0;cursor:pointer">
+    <span class="rwaltimg">${fotoReal(p, 72)}</span><div style="flex:1;min-width:0"><div class="tiny mute">${esc(p.m || "")}${dto(p) >= 5 ? ` · <b style="color:#dc2626">-${dto(p)}%</b>` : ""}</div>
+    <div style="font-weight:800;line-height:1.2">${esc(limpiaNombre(p.n, p.m))}</div>
+    ${p.t ? `<div class="tiny mute" style="margin-top:3px">${F[p.t[0]] || ""} · ${nivTxt(p.t[4])}${p.t[3] ? ` · ~${p.t[3]} g` : ""}</div>` : ""}
+    <div style="margin-top:4px"><span class="num" style="color:var(--ink);font-size:16px">${eur(p.p)}</span>${p.o && p.o > p.p ? ` <s class="tiny mute">${eur(p.o)}</s>` : ""}</div></div><i style="font-style:normal;color:var(--mute);font-size:22px">›</i></button>`).join("");
+}
+function openBuscadorPalas() {
+  if (!CAT) { openSheet("Busca tu pala", `<p class="mute" style="text-align:center;margin:30px 0">Cargando el catálogo…</p>`); if (typeof loadCatalogo === "function") loadCatalogo().then(() => CAT && openBuscadorPalas()); return; }
+  (typeof sheetFull === "function" ? (sheetFull(), openSheet) : openSheet)("Busca tu pala", `<p class="small mute" style="margin:-2px 0 10px">Escribe la marca o el modelo y mira su ficha: forma, balance, tacto, peso y nivel.</p>
+    <label class="field" style="margin:0 0 10px"><input id="bpQ" value="${esc(bpQ)}" placeholder="Ej. Metalbone, Vertex, Nox AT10…" autocomplete="off" enterkeyhint="search" style="margin:0"></label>
+    <div id="bpL">${bpResultados(bpQ)}</div>`, s => {
+    const inp = $("#bpQ", s), box = $("#bpL", s);
+    const wire = () => $$("[data-bp]", box).forEach(b => b.onclick = () => openPalaFicha(b.dataset.bp));
+    let tm; inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { bpQ = inp.value; box.innerHTML = bpResultados(bpQ); wire(); }, 150); };
+    wire(); setTimeout(() => inp.focus(), 250);
+  });
 }

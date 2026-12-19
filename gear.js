@@ -288,7 +288,7 @@ function materialView() {
   const list0 = all.filter(g => (gearFilter === "todas" || (isP ? String(Math.round(g.perfil)) === gearFilter : g.suela === gearFilter)) && (gearBrand === "todas" || g.marca === gearBrand));
   const enTienda = typeof realOf === "function" && typeof CAT !== "undefined" && CAT ? list0.filter(g => realOf(g)) : [];
   const list = enTienda.length ? enTienda : list0;
-  return seg + `<div class="hero">
+  return seg + (isP ? `<button class="bpbar" id="gBus">${svg("search")}<span>Busca una pala: marca o modelo</span></button>` : "") + `<div class="hero">
       <div class="lbl" style="color:var(--mute)">Recomendador</div><h2 style="font-size:24px;letter-spacing:-.5px;margin:6px 0 8px">${isP ? "¿Cuál es mi pala ideal?" : "¿Cuáles son mis zapatillas ideales?"}</h2>
       <p class="small" style="color:var(--mute);line-height:1.5">${isP ? `Tu nivel, cómo juegas, tu lado y si te molesta el codo. Te digo las mejores de ${PALAS.length} palas y te explico por qué.` : `Tu pista, cuánto juegas, tus rodillas y tobillos. Te recomiendo entre ${ZPADEL.length} modelos y te explico el tipo de suela.`}</p>
       <button class="btn block" id="gRec" style="margin-top:14px;background:var(--ink);color:#fff;border:0">${svg("target")}${isP ? "Encontrar mi pala" : "Encontrar mis zapatillas"}</button></div>
@@ -306,6 +306,7 @@ function wireMaterial(root) {
   if (gearSeg === "tienda") { wireTienda(root); return; }
   if (gearSeg === "outfits") { if (typeof wireTienda === "function") wireTienda(root); wireOutfits(root); const q = $("#qAsk", root); if (q) { q.onclick = () => openAsk("acces"); loadQuestions("acces"); } return; }
   if (gearSeg === "acces") { if (typeof wireTienda === "function") wireTienda(root); wireAcces(root); const q = $("#qAsk", root); if (q) { q.onclick = () => openAsk("acces"); loadQuestions("acces"); } return; }
+  { const gb = $("#gBus", root); if (gb) gb.onclick = () => openBuscadorPalas(); }
   $("#gRec", root).onclick = gearSeg === "palas" ? openRecPala : openRecZP; wireGearRows(root);
   $$("[data-gf]", root).forEach(b => b.onclick = () => { gearFilter = b.dataset.gf; render(); });
   $$("[data-gb]", root).forEach(b => b.onclick = () => { gearBrand = b.dataset.gb; render(); });

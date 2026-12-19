@@ -113,6 +113,7 @@ let authMode = "in";
 function initAuthUI() {
   const show = m => { $("#land").hidden = true; $("#authForm").hidden = false; setMode(m); window.scrollTo(0, 0); setTimeout(() => (m === "up" ? $("#aName") : $("#aEmail")).focus(), 50); };
   const gp = $("#goPala"); if (gp) gp.onclick = () => { window.guest = true; gearSeg = "palas"; openRecPala(); };
+  const gb = $("#goBus"); if (gb) gb.onclick = () => { window.guest = true; openBuscadorPalas(); };
   const gz = $("#goZap"); if (gz) gz.onclick = () => { window.guest = true; openRecZP(); };
   const gr = $("#goRopa"); if (gr) gr.onclick = () => { window.guest = true; openRopaGuest(); };
   const ga = $("#goAcc"); if (ga) ga.onclick = () => { window.guest = true; openSheet("Accesorios de pádel", accesHTML(), s => wireAcces(s)); };
