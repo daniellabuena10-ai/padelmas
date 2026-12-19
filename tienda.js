@@ -144,6 +144,7 @@ function wireInicioTienda() {
   on("#hOfAll", () => { gearSeg = "tienda"; tdCat = "pala"; tdQ = ""; tdGen = ""; tdOrden = "oferta"; setView("material"); window.scrollTo(0, 0); });
 }
 // ---------- Buscador de palas con ficha técnica ----------
+const bonito = t => String(t || "").replace(/\b([A-ZÁÉÍÓÚÑ]{4,})\b/g, w => w[0] + w.slice(1).toLowerCase());
 let bpQ = "";
 function palaGearId(p) {
   const cur = Object.entries((CAT && CAT.match) || {}).find(([, v]) => v === p.i);
@@ -154,13 +155,13 @@ function openPalaFicha(pid) {
   const p = CAT && CAT.p.find(x => x.i === pid); if (!p) return;
   const gid = palaGearId(p);
   if (gid && typeof openGear === "function" && gearOf(gid)) return openGear(gid);
-  openSheet(limpiaNombre(p.n, p.m), `<div class="gartbig" style="background:#fff">${fotoReal(p, 230)}${dto(p) >= 5 ? `<span class="dtob" style="position:absolute;top:10px;right:10px">-${dto(p)}%</span>` : ""}</div>
+  openSheet(bonito(limpiaNombre(p.n, p.m)), `<div class="gartbig" style="background:#fff">${fotoReal(p, 230)}${dto(p) >= 5 ? `<span class="dtob" style="position:absolute;top:10px;right:10px">-${dto(p)}%</span>` : ""}</div>
     <div class="tiny mute" style="text-transform:uppercase;letter-spacing:.4px;font-weight:700">${esc(p.m || "")}</div>
-    <div style="font-size:21px;font-weight:900;line-height:1.15;margin-bottom:10px">${esc(limpiaNombre(p.n, p.m))}</div>
+    <div style="font-size:21px;font-weight:900;line-height:1.15;margin-bottom:10px">${esc(bonito(limpiaNombre(p.n, p.m)))}</div>
     <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px"><span class="num" style="font-size:24px;color:var(--ink)">${eur(p.p)}</span>${p.o && p.o > p.p ? `<s class="tiny mute">${eur(p.o)}</s>` : ""}</div>
     <a class="btn buy block" href="${esc(p.u)}" target="_blank" rel="noopener sponsored">${svg("cart")}Comprar en Padel Market</a>
     <div class="hint" style="margin-top:12px">${svg("info")}<span>Todavía no tenemos la ficha técnica completa de esta pala. Haz el test y te decimos si encaja con tu juego.</span></div>
-    <button class="btn block" id="bpTest" style="margin-top:10px">Hacer el test de 1 minuto</button>`, s => { const t = $("#bpTest", s); if (t) t.onclick = () => { closeSheet(); openRecPala(); }; });
+    <button class="btn block" id="bpC2" style="margin-top:10px">⚖️ Comparar con otra pala</button><button class="btn block" id="bpTest" style="margin-top:8px">Hacer el test de 1 minuto</button>`, s => { const t = $("#bpTest", s); if (t) t.onclick = () => { closeSheet(); openRecPala(); }; $("#bpC2", s).onclick = () => { cmpAdd(p.i); openComparador(); }; });
 }
 function bpResultados(q) {
   const qs = norm2(q).split(/\s+/).filter(Boolean);
@@ -172,18 +173,70 @@ function bpResultados(q) {
   if (!L.length) return `<p class="mute" style="text-align:center;margin:24px 0">No encontramos esa pala. Prueba solo con la marca o una palabra del modelo.</p>`;
   return `<p class="tiny mute" style="margin:0 2px 8px">${tot} palas${tot > 40 ? " · enseñamos las 40 primeras, afina la búsqueda" : ""}</p>` + L.map(p => `<button class="rwalt" data-bp="${esc(p.i)}" style="width:100%;text-align:left;border:0;cursor:pointer">
     <span class="rwaltimg">${fotoReal(p, 72)}</span><div style="flex:1;min-width:0"><div class="tiny mute">${esc(p.m || "")}${dto(p) >= 5 ? ` · <b style="color:#dc2626">-${dto(p)}%</b>` : ""}</div>
-    <div style="font-weight:800;line-height:1.2">${esc(limpiaNombre(p.n, p.m))}</div>
+    <div style="font-weight:800;line-height:1.2">${esc(bonito(limpiaNombre(p.n, p.m)))}</div>
     ${p.t ? `<div class="tiny mute" style="margin-top:3px">${F[p.t[0]] || ""} · ${nivTxt(p.t[4])}${p.t[3] ? ` · ~${p.t[3]} g` : ""}</div>` : ""}
     <div style="margin-top:4px"><span class="num" style="color:var(--ink);font-size:16px">${eur(p.p)}</span>${p.o && p.o > p.p ? ` <s class="tiny mute">${eur(p.o)}</s>` : ""}</div></div><i style="font-style:normal;color:var(--mute);font-size:22px">›</i></button>`).join("");
 }
-function openBuscadorPalas() {
-  if (!CAT) { openSheet("Busca tu pala", `<p class="mute" style="text-align:center;margin:30px 0">Cargando el catálogo…</p>`); if (typeof loadCatalogo === "function") loadCatalogo().then(() => CAT && openBuscadorPalas()); return; }
-  (typeof sheetFull === "function" ? (sheetFull(), openSheet) : openSheet)("Busca tu pala", `<p class="small mute" style="margin:-2px 0 10px">Escribe la marca o el modelo y mira su ficha: forma, balance, tacto, peso y nivel.</p>
+function openBuscadorPalas(pick) {
+  if (!CAT) { openSheet("Busca tu pala", `<p class="mute" style="text-align:center;margin:30px 0">Cargando el catálogo…</p>`); if (typeof loadCatalogo === "function") loadCatalogo().then(() => CAT && openBuscadorPalas(pick)); return; }
+  sheetFull(); openSheet(pick ? "Elige una pala para comparar" : "Busca tu pala", `${pick ? `<button class="link small" id="bpBack" style="margin:-4px 0 10px">‹ Volver al comparador</button>` : `<p class="small mute" style="margin:-2px 0 10px">Escribe la marca o el modelo y mira su ficha: forma, balance, tacto, peso y nivel.</p>`}
     <label class="field" style="margin:0 0 10px"><input id="bpQ" value="${esc(bpQ)}" placeholder="Ej. Metalbone, Vertex, Nox AT10…" autocomplete="off" enterkeyhint="search" style="margin:0"></label>
+    ${pick ? "" : `<button class="bpcmp" id="bpCmp">⚖️ <span><b>Comparar palas</b><small>Hasta 3, lado a lado</small></span><i>›</i></button>`}
     <div id="bpL">${bpResultados(bpQ)}</div>`, s => {
     const inp = $("#bpQ", s), box = $("#bpL", s);
-    const wire = () => $$("[data-bp]", box).forEach(b => b.onclick = () => openPalaFicha(b.dataset.bp));
+    const wire = () => $$("[data-bp]", box).forEach(b => b.onclick = () => { if (pick) { cmpAdd(b.dataset.bp); openComparador(); } else openPalaFicha(b.dataset.bp); });
+    const bk = $("#bpBack", s); if (bk) bk.onclick = () => openComparador();
+    const bc = $("#bpCmp", s); if (bc) bc.onclick = () => openComparador();
     let tm; inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { bpQ = inp.value; box.innerHTML = bpResultados(bpQ); wire(); }, 150); };
-    wire(); setTimeout(() => inp.focus(), 250);
+    wire(); if (pick) setTimeout(() => inp.focus(), 250);
   });
 }
+// ---------- Comparador de palas ----------
+let cmpL = [];
+function palaSpecs(p) { const gid = palaGearId(p), g = gid && typeof gearOf === "function" ? gearOf(gid) : null; return g && g.forma ? g : null; }
+function cmpAdd(pid) { if (!cmpL.includes(pid)) { if (cmpL.length >= 3) cmpL.shift(); cmpL.push(pid); } }
+function openComparador() {
+  if (!CAT) { if (typeof loadCatalogo === "function") loadCatalogo().then(() => CAT && openComparador()); return; }
+  const P = cmpL.map(i => CAT.p.find(x => x.i === i)).filter(Boolean); cmpL = P.map(p => p.i);
+  const S = P.map(palaSpecs), n = P.length + (P.length < 3 ? 1 : 0);
+  const cap = s => s ? s[0].toUpperCase() + s.slice(1) : "—";
+  const juego = x => x <= 1.5 ? "Control" : x < 2.3 ? "Polivalente" : "Ataque";
+  const pot = g => g ? g.perfil / 3 : null, ctl = g => g ? (4 - g.perfil) / 3 : null, com = g => g ? (3.2 - g.dureza) / 2.2 : null, man = g => g ? Math.max(.2, (380 - g.peso) / 40 * .6 + (3 - g.balance) / 2 * .4) : null;
+  const best = (f, min) => { let bi = -1, bv = null; P.forEach((p, i) => { const v = f(p, S[i]); if (v != null && (bv == null || (min ? v < bv : v > bv))) { bv = v; bi = i; } }); return P.length > 1 ? bi : -1; };
+  const col = `grid-template-columns:repeat(${n},minmax(0,1fr))`;
+  const row = (k, vals, hi) => `<div class="cmpk">${k}</div><div class="cmpr" style="${col}">${vals.map((v, i) => `<div class="${i === hi ? "hi" : ""}">${v}</div>`).join("")}${P.length < 3 ? "<div></div>" : ""}</div>`;
+  const bar = (f, hiI) => P.map((p, i) => { const v = f(S[i]); return v == null ? "—" : `<i class="cmpb"><b style="width:${Math.max(6, Math.min(100, v * 100))}%"></b></i>`; });
+  const iPot = best((p, g) => pot(g)), iCtl = best((p, g) => ctl(g)), iCom = best((p, g) => com(g)), iMan = best((p, g) => man(g)), iBar = best(p => p.p, true), iPeso = best((p, g) => g ? g.peso : null, true);
+  const nm = i => esc(bonito(limpiaNombre(P[i].n, P[i].m)));
+  const ver = P.length > 1 ? [[iPot, "Más potencia"], [iCtl, "Más control"], [iCom, "Más cómoda para el brazo"], [iBar, "Más barata"]].filter(([i]) => i >= 0).map(([i, t]) => `<div class="cmpv"><span>${t}</span><b>${nm(i)}</b></div>`).join("") : "";
+  sheetFull();
+  openSheet("Comparar palas", `${P.length < 2 ? `<p class="small mute" style="margin:-2px 0 12px">Elige hasta 3 palas y míralas lado a lado: forma, balance, tacto, peso, nivel y precio.</p>` : ""}
+    <div class="cmpr cmph" style="${col}">${P.map((p, i) => `<div class="cmpc"><button class="cmpx" data-cx="${esc(p.i)}" aria-label="Quitar">${svg("close")}</button><div class="cmpimg">${fotoReal(p, 92)}${dto(p) >= 5 ? `<span class="dtob">-${dto(p)}%</span>` : ""}</div><div class="tiny mute" style="margin-top:6px">${esc(p.m || "")}</div><div class="cmpn">${nm(i)}</div><div class="num" style="font-size:17px;color:var(--ink);margin-top:4px">${eur(p.p)}</div>${p.o && p.o > p.p ? `<s class="tiny mute">${eur(p.o)}</s>` : ""}</div>`).join("")}
+      ${P.length < 3 ? `<button class="cmpadd" id="cmpAdd">${svg("plus")}<span>${P.length ? "Añadir pala" : "Elegir pala"}</span></button>` : ""}</div>
+    ${P.length ? `
+    ${ver ? `<div class="cmpvs">${ver}</div>` : ""}
+    <div class="cmpt">
+      ${row("Forma", S.map(g => g ? cap(g.forma) : "—"))}
+      ${row("Juego", S.map(g => g ? juego(g.perfil) : "—"))}
+      ${row("Balance", S.map(g => g ? blTxt(g.balance) : "—"))}
+      ${row("Tacto", S.map(g => g ? durTxt(g.dureza) : "—"))}
+      ${row("Peso", S.map(g => g ? `~${g.peso} g` : "—"), iPeso)}
+      ${row("Nivel", S.map(g => g ? nivTxt(g.nivel) : "—"))}
+      ${S.some(g => g && g.cara) ? row("Caras", S.map(g => g && g.cara ? cap(g.cara) : "—")) : ""}
+      ${row("Potencia", bar(pot), iPot)}
+      ${row("Control", bar(ctl), iCtl)}
+      ${row("Manejable", bar(man), iMan)}
+      ${row("Comodidad brazo", bar(com), iCom)}
+      ${row("Precio hoy", P.map(p => `<b>${eur(p.p)}</b>`), iBar)}
+    </div>
+    ${S.some(g => !g) ? `<p class="tiny mute" style="margin:8px 2px 0">— = de esa pala aún no tenemos la ficha técnica completa.</p>` : ""}
+    <div class="cmpr" style="${col};margin-top:12px">${P.map(p => `<a class="btn buy sm" href="${esc(p.u)}" target="_blank" rel="noopener sponsored" style="padding:10px 4px;font-size:13px">${svg("cart")}Comprar</a>`).join("")}${P.length < 3 ? "<div></div>" : ""}</div>
+    <div class="cmpr" style="${col};margin-top:8px">${P.map(p => `<button class="btn sm" data-cf="${esc(p.i)}" style="padding:9px 4px;font-size:13px">Ver ficha</button>`).join("")}${P.length < 3 ? "<div></div>" : ""}</div>
+    <p class="tiny mute" style="text-align:center;margin:12px 0 4px">🤝 Enlaces de afiliado: si compras, Pádel+ recibe una comisión sin coste para ti.</p>` : ""}`, s => {
+    const a = $("#cmpAdd", s); if (a) a.onclick = () => openBuscadorPalas(true);
+    $$("[data-cx]", s).forEach(b => b.onclick = () => { cmpL = cmpL.filter(x => x !== b.dataset.cx); openComparador(); });
+    $$("[data-cf]", s).forEach(b => b.onclick = () => openPalaFicha(b.dataset.cf));
+  });
+}
+function bpBarHTML(idB, idC) { return `<div class="bpwrap"><button class="bpbar" id="${idB}">${svg("search")}<span>Busca una pala: marca o modelo</span></button><button class="bpcbtn" id="${idC}"><span>⚖️</span>Comparar palas</button></div>`; }
+function wireBpBar(root, idB, idC, guest) { const b = $("#" + idB, root), c = $("#" + idC, root); if (b) b.onclick = () => { if (guest) window.guest = true; openBuscadorPalas(); }; if (c) c.onclick = () => { if (guest) window.guest = true; openComparador(); }; }

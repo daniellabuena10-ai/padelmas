@@ -253,9 +253,11 @@ function openGear(id) {
     <div class="card bars">${bars.map(([n, v]) => `<div class="b"><div><span>${n}</span></div><i><b style="width:${Math.max(5, Math.min(100, v * 100))}%;background:#84cc16"></b></i></div>`).join("")}</div>
     ${isP ? "" : `<div class="hint">${svg("info")}<span><b style="color:var(--ink)">Talla y horma:</b> pruébatelas por la tarde y con el calcetín de jugar. Debe quedar un dedo de hueco delante y el pie no debe bailar a los lados. ${g.horma === "ancha" ? "Esta horma es ancha: buena si los pies se te salen por los lados." : g.horma === "estrecha" ? "Esta horma es estrecha: si tienes el pie ancho, mejor otra o media talla más." : "Horma normal: vale para la mayoría de pies."}</span></div>`}
     ${priceBtns(g)}
+    ${isP && R && typeof openComparador === "function" ? `<button class="btn block" id="gCmp" style="margin-bottom:8px">⚖️ Comparar con otra pala</button>` : ""}
     ${socialOn() ? `<button class="btn block" id="gRev">${svg("edit")}Opinar</button>` : ""}
     <div class="sec">Opiniones de la comunidad</div><div id="shRevs"><p class="small mute">${socialOn() ? "Cargando…" : "Crea tu cuenta para ver y dejar opiniones de otros jugadores."}</p></div>`, s => {
     const rv = $("#gRev", s); if (rv) rv.onclick = () => openOpinar(g);
+    const cm = $("#gCmp", s); if (cm) cm.onclick = () => { cmpAdd(R.i); openComparador(); };
     if (socialOn()) loadReviews(id);
   });
 }
@@ -288,7 +290,7 @@ function materialView() {
   const list0 = all.filter(g => (gearFilter === "todas" || (isP ? String(Math.round(g.perfil)) === gearFilter : g.suela === gearFilter)) && (gearBrand === "todas" || g.marca === gearBrand));
   const enTienda = typeof realOf === "function" && typeof CAT !== "undefined" && CAT ? list0.filter(g => realOf(g)) : [];
   const list = enTienda.length ? enTienda : list0;
-  return seg + (isP ? `<button class="bpbar" id="gBus">${svg("search")}<span>Busca una pala: marca o modelo</span></button>` : "") + `<div class="hero">
+  return seg + (isP ? bpBarHTML("gBus", "gCmpH") : "") + `<div class="hero">
       <div class="lbl" style="color:var(--mute)">Recomendador</div><h2 style="font-size:24px;letter-spacing:-.5px;margin:6px 0 8px">${isP ? "¿Cuál es mi pala ideal?" : "¿Cuáles son mis zapatillas ideales?"}</h2>
       <p class="small" style="color:var(--mute);line-height:1.5">${isP ? `Tu nivel, cómo juegas, tu lado y si te molesta el codo. Te digo las mejores de ${PALAS.length} palas y te explico por qué.` : `Tu pista, cuánto juegas, tus rodillas y tobillos. Te recomiendo entre ${ZPADEL.length} modelos y te explico el tipo de suela.`}</p>
       <button class="btn block" id="gRec" style="margin-top:14px;background:var(--ink);color:#fff;border:0">${svg("target")}${isP ? "Encontrar mi pala" : "Encontrar mis zapatillas"}</button></div>
@@ -306,7 +308,7 @@ function wireMaterial(root) {
   if (gearSeg === "tienda") { wireTienda(root); return; }
   if (gearSeg === "outfits") { if (typeof wireTienda === "function") wireTienda(root); wireOutfits(root); const q = $("#qAsk", root); if (q) { q.onclick = () => openAsk("acces"); loadQuestions("acces"); } return; }
   if (gearSeg === "acces") { if (typeof wireTienda === "function") wireTienda(root); wireAcces(root); const q = $("#qAsk", root); if (q) { q.onclick = () => openAsk("acces"); loadQuestions("acces"); } return; }
-  { const gb = $("#gBus", root); if (gb) gb.onclick = () => openBuscadorPalas(); }
+  wireBpBar(root, "gBus", "gCmpH");
   $("#gRec", root).onclick = gearSeg === "palas" ? openRecPala : openRecZP; wireGearRows(root);
   $$("[data-gf]", root).forEach(b => b.onclick = () => { gearFilter = b.dataset.gf; render(); });
   $$("[data-gb]", root).forEach(b => b.onclick = () => { gearBrand = b.dataset.gb; render(); });
