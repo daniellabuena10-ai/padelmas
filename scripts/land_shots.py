@@ -12,7 +12,7 @@ srv = subprocess.Popen(["python3", "-m", "http.server", "8813", "--directory", T
 async def main():
     async with async_playwright() as p:
         b = await p.chromium.launch()
-        c = await b.new_context(**p.devices["iPhone 13"]); q = await c.new_page()
+        c = await b.new_context(**{**p.devices["iPhone 13"], "viewport": {"width": 390, "height": 844}}); q = await c.new_page()
         await q.goto("http://localhost:8813/index.html"); await q.wait_for_timeout(800)
         await q.evaluate("""localStorage.setItem('ritmo-local',JSON.stringify({user:{uid:'local',email:'hola@padelmas.club',name:'Daniel'},perfil:{nombre:'Daniel',onb:1,padel:{lado:'reves',nivel0:3}}}));
           localStorage.setItem('pm-recpala',JSON.stringify({nivel:2,estilo:2,lado:'reves',extras:[],marcas:[],precio:0,max:0,texto:''}))""")
