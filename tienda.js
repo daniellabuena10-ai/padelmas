@@ -180,7 +180,7 @@ function bpResultados(q) {
 function openBuscadorPalas(pick) {
   if (!CAT) { openSheet("Busca tu pala", `<p class="mute" style="text-align:center;margin:30px 0">Cargando el catálogo…</p>`); if (typeof loadCatalogo === "function") loadCatalogo().then(() => CAT && openBuscadorPalas(pick)); return; }
   sheetFull(); openSheet(pick ? "Elige una pala para comparar" : "Busca tu pala", `${pick ? `<button class="link small" id="bpBack" style="margin:-4px 0 10px">‹ Volver al comparador</button>` : `<p class="small mute" style="margin:-2px 0 10px">Escribe la marca o el modelo y mira su ficha: forma, balance, tacto, peso y nivel.</p>`}
-    <label class="field" style="margin:0 0 10px"><input id="bpQ" value="${esc(bpQ)}" placeholder="Ej. Metalbone, Vertex, Nox AT10…" autocomplete="off" enterkeyhint="search" style="margin:0"></label>
+    <label class="bpin">${svg("search")}<input id="bpQ" value="${esc(bpQ)}" placeholder="Metalbone, Vertex, AT10…" autocomplete="off" enterkeyhint="search"></label>
     ${pick ? "" : `<button class="bpcmp" id="bpCmp">⚖️ <span><b>Comparar palas</b><small>Hasta 3, lado a lado</small></span><i>›</i></button>`}
     <div id="bpL">${bpResultados(bpQ)}</div>`, s => {
     const inp = $("#bpQ", s), box = $("#bpL", s);
@@ -188,7 +188,7 @@ function openBuscadorPalas(pick) {
     const bk = $("#bpBack", s); if (bk) bk.onclick = () => openComparador();
     const bc = $("#bpCmp", s); if (bc) bc.onclick = () => openComparador();
     let tm; inp.oninput = () => { clearTimeout(tm); tm = setTimeout(() => { bpQ = inp.value; box.innerHTML = bpResultados(bpQ); wire(); }, 150); };
-    wire(); if (pick) setTimeout(() => inp.focus(), 250);
+    wire(); setTimeout(() => inp.focus(), 250);
   });
 }
 // ---------- Comparador de palas ----------
@@ -238,5 +238,5 @@ function openComparador() {
     $$("[data-cf]", s).forEach(b => b.onclick = () => openPalaFicha(b.dataset.cf));
   });
 }
-function bpBarHTML(idB, idC) { return `<div class="bpwrap"><button class="bpbar" id="${idB}">${svg("search")}<span>Busca una pala: marca o modelo</span></button><button class="bpcbtn" id="${idC}"><span>⚖️</span>Comparar palas</button></div>`; }
+function bpBarHTML(idB, idC) { return `<div class="bpwrap"><button class="bpbar" id="${idB}">${svg("search")}<span>Busca una pala: Metalbone, Vertex…</span></button><button class="bpcbtn" id="${idC}"><span>⚖️</span>Comparar palas lado a lado</button></div>`; }
 function wireBpBar(root, idB, idC, guest) { const b = $("#" + idB, root), c = $("#" + idC, root); if (b) b.onclick = () => { if (guest) window.guest = true; openBuscadorPalas(); }; if (c) c.onclick = () => { if (guest) window.guest = true; openComparador(); }; }

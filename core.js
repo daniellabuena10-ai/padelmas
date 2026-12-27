@@ -114,6 +114,10 @@ function initAuthUI() {
   const show = m => { $("#land").hidden = true; $("#authForm").hidden = false; setMode(m); window.scrollTo(0, 0); setTimeout(() => (m === "up" ? $("#aName") : $("#aEmail")).focus(), 50); };
   const gp = $("#goPala"); if (gp) gp.onclick = () => { window.guest = true; gearSeg = "palas"; openRecPala(); };
   if (typeof wireBpBar === "function") wireBpBar(document, "goBus", "goCmp", true);
+  document.querySelectorAll("[data-lq]").forEach(b => b.onclick = () => { window.guest = true; bpQ = b.dataset.lq; openBuscadorPalas(); });
+  { const el = document.getElementById("lsType"); if (el && !el.dataset.on) { el.dataset.on = 1; const W = ["Metalbone 2026", "Vertex 05", "Nox AT10", "Hack 04", "Xplo Comfort", "Tapia"]; let i = 0, j = W[0].length, del = true;
+    const tick = () => { const w = W[i]; if (del) { j--; if (j <= 0) { del = false; i = (i + 1) % W.length; } } else { j++; if (j >= W[i].length) { del = true; el.textContent = W[i]; return setTimeout(tick, 1700); } } el.textContent = W[i].slice(0, Math.max(0, j)); setTimeout(tick, del ? 45 : 85); };
+    setTimeout(tick, 1700); } }
   const gz = $("#goZap"); if (gz) gz.onclick = () => { window.guest = true; openRecZP(); };
   const gr = $("#goRopa"); if (gr) gr.onclick = () => { window.guest = true; openRopaGuest(); };
   const ga = $("#goAcc"); if (ga) ga.onclick = () => { window.guest = true; openSheet("Accesorios de pádel", accesHTML(), s => wireAcces(s)); };
