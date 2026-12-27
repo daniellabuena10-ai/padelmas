@@ -114,6 +114,7 @@ function initAuthUI() {
   const show = m => { $("#land").hidden = true; $("#authForm").hidden = false; setMode(m); window.scrollTo(0, 0); setTimeout(() => (m === "up" ? $("#aName") : $("#aEmail")).focus(), 50); };
   const gp = $("#goPala"); if (gp) gp.onclick = () => { window.guest = true; gearSeg = "palas"; openRecPala(); };
   if (typeof wireBpBar === "function") wireBpBar(document, "goBus", "goCmp", true);
+  landMedia();
   document.querySelectorAll("[data-lq]").forEach(b => b.onclick = () => { window.guest = true; bpQ = b.dataset.lq; openBuscadorPalas(); });
   { const el = document.getElementById("lsType"); if (el && !el.dataset.on) { el.dataset.on = 1; const W = ["Metalbone 2026", "Vertex 05", "Nox AT10", "Hack 04", "Xplo Comfort", "Tapia"]; let i = 0, j = W[0].length, del = true;
     const tick = () => { const w = W[i]; if (del) { j--; if (j <= 0) { del = false; i = (i + 1) % W.length; } } else { j++; if (j >= W[i].length) { del = true; el.textContent = W[i]; return setTimeout(tick, 1700); } } el.textContent = W[i].slice(0, Math.max(0, j)); setTimeout(tick, del ? 45 : 85); };
@@ -312,3 +313,35 @@ function routeSVG(trk, w = 600, h = 240, color = "#d4ff3a") {
   <circle cx="${s[0]}" cy="${s[1]}" r="6" fill="#4ade80" stroke="#0a0d11" stroke-width="2.5"/><circle cx="${e[0]}" cy="${e[1]}" r="6" fill="#ff6a3d" stroke="#0a0d11" stroke-width="2.5"/></svg>`;
 }
 function sportBadge(id, size = "") { const s = sportOf(id); return `<div class="sp ${size}" style="background:${s.c}1f;color:${s.c}">${svg(s.ic)}</div>`; }
+
+// Portada: vídeo de pista de fondo y palas del momento en movimiento
+function landMedia() {
+  const v = document.getElementById("lvid");
+  if (v && !v.dataset.on) {
+    v.dataset.on = 1;
+    const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, save = navigator.connection && navigator.connection.saveData;
+    if (!calm && !save) {
+      const d = innerWidth >= 900 ? "d" : "m";
+      v.poster = `video/hero-${d}.jpg`; v.src = `video/hero-${d}.mp4`; v.preload = "auto";
+      v.addEventListener("playing", () => v.classList.add("on"), { once: true });
+      const pl = v.play(); if (pl && pl.catch) pl.catch(() => {});
+    }
+  }
+  const box = document.getElementById("lmq"), tr = document.getElementById("lmqT");
+  if (!box || !tr || tr.dataset.on) return;
+  tr.dataset.on = 1;
+  const pinta = () => {
+    if (typeof CAT === "undefined" || !CAT) return;
+    const TOP = ["bullpadel", "adidas", "nox", "head", "babolat", "siux", "starvie"];
+    const yr = p => +((String(p.n).match(/\b20(2\d)\b/) || [])[1] || 0);
+    const vistos = new Set();
+    const L = CAT.p.filter(p => p.c === "pala" && !p.x && p.f && TOP.includes(String(p.m || "").toLowerCase().replace(/\s+/g, "")) && yr(p) >= 26)
+      .sort((a, b) => dto(b) - dto(a)).filter(p => { const k = limpiaNombre(p.n, p.m).split(" ").slice(0, 2).join(" ").toLowerCase(); if (vistos.has(k)) return false; vistos.add(k); return true; }).slice(0, 14);
+    if (L.length < 5) return;
+    const card = p => `<button class="lmqc" data-lmq="${esc(p.i)}"><span class="im">${fotoReal(p, 124)}${dto(p) >= 10 ? `<span class="d">-${dto(p)}%</span>` : ""}</span><small>${esc(p.m)}</small><b>${esc(bonito(limpiaNombre(p.n, p.m)))}</b><i>${eur(p.p)}${p.o && p.o > p.p ? `<s>${eur(p.o)}</s>` : ""}</i></button>`;
+    const h = L.map(card).join(""); tr.innerHTML = h + h; box.hidden = false;
+    tr.querySelectorAll("[data-lmq]").forEach(b => b.onclick = () => { window.guest = true; openPalaFicha(b.dataset.lmq); });
+  };
+  if (typeof CAT !== "undefined" && CAT) pinta();
+  else if (typeof loadCatalogo === "function") setTimeout(() => loadCatalogo().then(pinta).catch(() => {}), 600);
+}

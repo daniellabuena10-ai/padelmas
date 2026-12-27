@@ -501,6 +501,33 @@ body:has(#auth:not([hidden]) #land:not([hidden])){background:#0f172a!important}
 .hxguide b{color:#4d7c0f}.hxguide .ar{margin-left:auto;font-size:17px;color:#0f172a}
 .hxstats{display:flex;gap:18px;margin:14px 0 0}.hxstats div{font-size:12px;color:#64748b;line-height:1.2}.hxstats b{display:block;font-size:17px;color:#0f172a;font-weight:900;letter-spacing:-.3px}
 @media(min-width:900px){.hx{min-height:300px;padding:30px}.hx h2{font-size:38px}.hxim{right:40px;bottom:auto;top:30px;width:220px;height:240px}.hxim img{width:200px!important;height:200px!important}}
+
+/* Vídeo de fondo y palas en movimiento (portada) */
+html,body{overflow-x:clip}
+.lvidw{position:absolute;top:0;left:50%;width:100vw;transform:translateX(-50%);height:min(100svh,940px);overflow:hidden;z-index:0;pointer-events:none;background:#0f172a}
+.lvidw video{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 1.4s ease}
+.lvidw video.on{opacity:1}
+.lvidw::after{content:"";position:absolute;inset:0;background:radial-gradient(70% 50% at 20% 30%,rgba(212,255,58,.10),transparent 70%),linear-gradient(180deg,rgba(15,23,42,.40) 0%,rgba(15,23,42,.55) 42%,rgba(15,23,42,.86) 78%,#0f172a 100%)}
+#land>*:not(.lvidw):not(.ltopb){position:relative;z-index:1}.ltopb{z-index:3}
+#auth>*:not(#land){position:relative;z-index:2}
+.lcol,.rcol{min-width:0}.lmq{min-width:0;max-width:100%}
+#land h1{text-shadow:0 2px 24px rgba(0,0,0,.35)}
+.lmq{margin:22px 0 0}
+.lmqh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}.lmqh b{font-size:12px;letter-spacing:.9px;text-transform:uppercase;color:#d4ff3a;white-space:nowrap}.lmqh span{font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lmqv{overflow:hidden;margin:0 -22px;padding:6px 0 14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+#auth.wide .lmqv{margin:0}
+.lmqt{display:flex;gap:12px;width:max-content;animation:lmq 60s linear infinite}
+.lmqv:hover .lmqt{animation-play-state:paused}
+@keyframes lmq{to{transform:translateX(-50%)}}
+.lmqc{flex:none;width:148px;border:0;padding:8px 8px 11px;border-radius:20px;background:#fff;text-align:left;cursor:pointer;font:inherit;box-shadow:0 14px 30px -16px rgba(0,0,0,.6);transition:transform .25s}
+.lmqc:hover{transform:translateY(-4px) rotate(-1deg)}
+.lmqc .im{position:relative;height:132px;border-radius:14px;display:grid;place-items:center;background:radial-gradient(120% 95% at 50% 15%,#fff 0%,#f2f4f7 62%,#e8ebf0 100%)}
+.lmqc .im img{width:124px!important;height:124px!important;mix-blend-mode:multiply}
+.lmqc .d{position:absolute;top:6px;left:6px;background:#0f172a;color:#d4ff3a;font-size:11px;font-weight:800;padding:3px 7px;border-radius:99px}
+.lmqc small{display:block;margin:8px 2px 0;font-size:11px;color:#64748b;font-weight:600;text-transform:uppercase;letter-spacing:.3px}
+.lmqc b{display:block;margin:2px 2px 0;font-size:13px;line-height:1.2;color:#0f172a;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.lmqc i{display:block;margin:5px 2px 0;font-style:normal;font-size:15px;font-weight:900;color:#0f172a}.lmqc i s{font-size:11px;font-weight:600;color:#94a3b8;margin-left:4px}
+@media (prefers-reduced-motion:reduce){.lmqt{animation:none}.lmqv{overflow-x:auto}}
 </style>
 </head>
 <body style="background:#f7f9fc">
@@ -509,12 +536,14 @@ body:has(#auth:not([hidden]) #land:not([hidden])){background:#0f172a!important}
 <section id="auth" class="wide" hidden>
   <div class="logo sm"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="9" rx="6.2" ry="6.6"/><path d="M14.3 13.6L20 20"/><path d="M19 3v5M16.5 5.5h5"/></svg></div>Pádel<b>+</b></div>
   <div id="land">
+    <div class="lvidw" aria-hidden="true"><video id="lvid" muted loop playsinline autoplay preload="none"></video></div>
     <div class="ltopb"><button id="goIn2">Entrar</button><button id="goUp3" class="on">Crear cuenta</button></div>
     <div class="lcol">
     <h1>Todo tu pádel,<br><em>en una sola app.</em></h1>
     <p class="pitch">Te hacemos un test de 1 minuto y te decimos <b>tu pala ideal</b>. Y la compras desde la app, con descuento. Además, <b>tu nivel, tu ranking con amigos y una comunidad</b> de jugadores como tú.</p>
     <div class="lbtns"><button class="btn lime block big" id="goPala"><svg class="pal" viewBox="0 0 24 24" width="32" height="32" aria-hidden="true"><g transform="rotate(-35 12 12)"><path d="M12 1.6c4.1 0 6.7 3 6.7 6.9 0 3.6-2.3 6.1-4.7 7.2v2.1h-4v-2.1C7.6 14.6 5.3 12.1 5.3 8.5c0-3.9 2.6-6.9 6.7-6.9z" fill="#0f172a"/><rect x="10.4" y="17.4" width="3.2" height="5.4" rx="1.6" fill="#0f172a"/><g fill="#d4ff3a"><circle cx="9.6" cy="6" r=".85"/><circle cx="12" cy="5.2" r=".85"/><circle cx="14.4" cy="6" r=".85"/><circle cx="8.6" cy="8.6" r=".85"/><circle cx="11" cy="8.2" r=".85"/><circle cx="13.4" cy="8.2" r=".85"/><circle cx="15.6" cy="8.8" r=".85"/><circle cx="10" cy="11" r=".85"/><circle cx="12.4" cy="11" r=".85"/><circle cx="14.6" cy="11.4" r=".85"/></g></g></svg>Descubre tu pala ideal</button></div>
     <p class="lnote">Sin registrarte · Desde el móvil, sin descargar nada</p>
+    <div class="lmq" id="lmq" hidden><div class="lmqh"><b>Palas del momento</b><span>Precio de hoy en Padel Market</span></div><div class="lmqv"><div class="lmqt" id="lmqT"></div></div></div>
     <div class="lsearch">
       <div class="lsk"><b>Buscador de palas</b><span id="lsN">+400 modelos · precio de hoy</span></div>
       <button class="lsbar" id="goBus" aria-label="Buscar una pala"><span class="lsico"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M20 20l-4-4"/></svg></span><span class="lstx">Busca <em id="lsType">Metalbone 2026</em><i class="lscar"></i></span><span class="lsgo">Buscar</span></button>
