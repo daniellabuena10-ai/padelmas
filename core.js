@@ -358,21 +358,17 @@ function landShow() {
     const count = (from, to) => { const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 900); lv.textContent = (from + (to - from) * k).toFixed(2).replace(".", ","); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
     place(A);
     const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
-    if (!calm) {
-      const loop = () => {
-        setTimeout(() => { toast.classList.add("on"); count(3.39, 3.53); }, 1800);
-        setTimeout(() => place(B), 2600);
-        setTimeout(() => toast.classList.remove("on"), 5200);
-        setTimeout(() => { place(A); lv.textContent = "3,39"; }, 8200);
-      };
-      loop(); setInterval(loop, 9500);
-    }
+    // Se anima una sola vez, cuando la ves, y se queda quieta
+    const run = () => { setTimeout(() => { toast.classList.add("on"); count(3.39, 3.53); }, 500); setTimeout(() => place(B), 1300); };
+    if (calm) { place(B); lv.textContent = "3,53"; toast.classList.add("on"); }
+    else if ("IntersectionObserver" in window) { const io = new IntersectionObserver(es => { if (es.some(e => e.isIntersecting)) { io.disconnect(); run(); } }, { threshold: .6 }); io.observe(board); }
+    else run();
   }
   const sh = document.getElementById("lShow");
   if (sh && !sh.dataset.on) {
     sh.dataset.on = 1;
     const imgs = sh.querySelectorAll(".lsscr img"), tabs = sh.querySelectorAll(".lstabs button"); let i = 0, tm;
-    const go = n => { i = n; imgs.forEach((im, k) => im.classList.toggle("on", k === n)); tabs.forEach((t, k) => { t.classList.remove("on"); if (k === n) { void t.offsetWidth; t.classList.add("on"); } }); clearTimeout(tm); tm = setTimeout(() => go((i + 1) % imgs.length), 4000); };
+    const go = n => { i = n; imgs.forEach((im, k) => im.classList.toggle("on", k === n)); tabs.forEach((t, k) => { t.classList.remove("on"); if (k === n) { void t.offsetWidth; t.classList.add("on"); } }); };
     tabs.forEach((t, k) => t.onclick = () => go(k)); go(0);
   }
 }

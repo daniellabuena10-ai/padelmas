@@ -516,7 +516,7 @@ html,body{overflow-x:clip}
 .lmqh{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:0 2px 10px}.lmqh b{font-size:12px;letter-spacing:.9px;text-transform:uppercase;color:#d4ff3a;white-space:nowrap}.lmqh span{font-size:12px;color:#94a3b8;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lmqv{overflow:hidden;margin:0 -22px;padding:6px 0 14px;-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
 #auth.wide .lmqv{margin:0}
-.lmqt{display:flex;gap:12px;width:max-content;animation:lmq 60s linear infinite}
+.lmqt{display:flex;gap:12px;width:max-content;animation:lmq 110s linear infinite}
 .lmqv:hover .lmqt{animation-play-state:paused}
 @keyframes lmq{to{transform:translateX(-50%)}}
 .lmqc{flex:none;width:148px;border:0;padding:8px 8px 11px;border-radius:20px;background:#fff;text-align:left;cursor:pointer;font:inherit;box-shadow:0 14px 30px -16px rgba(0,0,0,.6);transition:transform .25s}
@@ -539,10 +539,10 @@ html,body{overflow-x:clip}
 .lcom2 h2{color:#fff;font-size:30px;line-height:1.02;letter-spacing:-1.1px;margin:14px 0 16px}
 .lcboard{position:relative;height:300px;margin-bottom:10px}
 .lcrow{position:absolute;left:0;right:0;height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);color:#e2e8f0;transition:transform .9s cubic-bezier(.2,.8,.2,1),background .4s,border-color .4s}
-.lcrow .ps{width:34px;white-space:nowrap;font-weight:900;color:#64748b;font-size:15px}.lcrow .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:900;color:#0f172a;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.lcrow .ps{width:34px;white-space:nowrap;font-weight:900;color:#64748b;font-size:15px}.lcrow .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:800;letter-spacing:.3px;color:#cbd5e1;background:rgba(255,255,255,.06);border:1px solid rgba(255,255,255,.14)}.lcrow.me .av{color:#0f172a;background:#d4ff3a;border-color:#d4ff3a}
 .lcrow .nm{flex:1;font-weight:700;font-size:15px}.lcrow .lv{font-weight:900;font-size:17px;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
 .lcrow.me{background:rgba(212,255,58,.12);border-color:rgba(212,255,58,.45)}.lcrow.me .nm,.lcrow.me .lv{color:#d4ff3a}.lcrow.me .ps{color:#d4ff3a}
-.lcrow.top .ps::after{content:"👑";font-size:12px;margin-left:2px}
+
 .lctoast{position:absolute;left:50%;bottom:0;transform:translate(-50%,16px);opacity:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 16px;border-radius:16px;background:#d4ff3a;color:#0f172a;box-shadow:0 16px 30px -12px rgba(212,255,58,.55);transition:all .5s cubic-bezier(.2,.8,.2,1);white-space:nowrap;z-index:3}
 .lctoast b{font-size:14px;font-weight:900}.lctoast span{font-size:12px;font-weight:600}.lctoast em{font-style:normal;font-weight:900}
 .lctoast.on{opacity:1;transform:translate(-50%,0)}
@@ -558,7 +558,7 @@ html,body{overflow-x:clip}
 .lstabs button b{display:block;font-size:15.5px;color:#cbd5e1;transition:color .3s}.lstabs button small{display:block;font-size:12.5px;margin-top:2px}
 .lstabs button.on{background:rgba(255,255,255,.06)}.lstabs button.on b{color:#fff}
 .lstabs .pr{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.1);margin-bottom:10px;overflow:hidden}.lstabs .pr i{display:block;height:100%;width:0;background:#d4ff3a}
-.lstabs button.on .pr i{animation:lspr 4s linear forwards}@keyframes lspr{to{width:100%}}
+.lstabs button.on .pr i{width:100%}@keyframes lspr{to{width:100%}}
 @media(max-width:899px){.lshow{flex-direction:column;align-items:stretch}.lsph{margin:0 auto;width:214px;height:368px}.lstabs{flex-direction:row;gap:6px}.lstabs button{flex:1;padding:10px 8px}.lstabs button small{display:none}.lstabs button b{font-size:13px}}
 @media (prefers-reduced-motion:reduce){.lcrow,.lsscr img{transition:none}.lstabs button.on .pr i{animation:none;width:100%}}
 </style>
@@ -591,10 +591,10 @@ html,body{overflow-x:clip}
       <div class="lc2h"><span class="lctag">COMUNIDAD PÁDEL+</span><span class="lclive"><i></i>Así se ve tu liga</span></div>
       <h2>Compite con<br>tus amigos.</h2>
       <div class="lcboard" id="lcBoard">
-        <div class="lcrow" data-id="a"><span class="ps">1</span><span class="av" style="--c1:#38bdf8;--c2:#6366f1">ÁL</span><span class="nm">Álex</span><span class="lv">3,52</span></div>
-        <div class="lcrow me" data-id="me"><span class="ps">2</span><span class="av" style="--c1:#d4ff3a;--c2:#65a30d">TÚ</span><span class="nm">Tú</span><span class="lv" id="lcLv">3,39</span></div>
-        <div class="lcrow" data-id="m"><span class="ps">3</span><span class="av" style="--c1:#f472b6;--c2:#e11d48">MA</span><span class="nm">Marta</span><span class="lv">3,31</span></div>
-        <div class="lcrow" data-id="j"><span class="ps">4</span><span class="av" style="--c1:#fbbf24;--c2:#ea580c">JA</span><span class="nm">Javi</span><span class="lv">3,18</span></div>
+        <div class="lcrow" data-id="a"><span class="ps">1</span><span class="av">ÁL</span><span class="nm">Álex</span><span class="lv">3,52</span></div>
+        <div class="lcrow me" data-id="me"><span class="ps">2</span><span class="av">TÚ</span><span class="nm">Tú</span><span class="lv" id="lcLv">3,39</span></div>
+        <div class="lcrow" data-id="m"><span class="ps">3</span><span class="av">MA</span><span class="nm">Marta</span><span class="lv">3,31</span></div>
+        <div class="lcrow" data-id="j"><span class="ps">4</span><span class="av">JA</span><span class="nm">Javi</span><span class="lv">3,18</span></div>
         <div class="lctoast" id="lcToast"><b>Ganáis 6-4 · 6-3</b><span>Tu nivel sube <em>+0,14</em> y pasas al 1º</span></div>
       </div>
       <div class="lcfeat">
