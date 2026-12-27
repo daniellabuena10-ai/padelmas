@@ -22,7 +22,9 @@ async def main():
         await q.evaluate("tdCat='pala';tdOrden='top';view='material';gearSeg='tienda';render();window.scrollTo(0,0)"); await q.wait_for_timeout(2500)
         await q.evaluate("(()=>{const g=document.querySelector('.tdgrid');if(g)window.scrollTo(0,g.getBoundingClientRect().top+scrollY-150)})()"); await q.wait_for_timeout(4000)
         await q.screenshot(path=f"{OUT}/land2.jpg", type="jpeg", quality=88)
-        await q.evaluate("view='padel';render();window.scrollTo(0,0)"); await q.wait_for_timeout(2500)
+        await q.evaluate("""(()=>{const S=[[[6,4],[6,3]],[[6,2],[4,6],[6,4]],[[3,6],[6,4],[7,5]],[[6,4],[6,4]],[[4,6],[3,6]],[[6,3],[7,6]],[[2,6],[6,4],[6,3]]];
+          S.forEach((sets,i)=>{const a={id:'demo'+i,deporte:'padel',fecha:new Date(Date.now()-(S.length-i)*3*864e5).toISOString(),dur:5400,dist:0,fuente:'manual',padel:{sets,comp:null,riv:[],club:'',tipo:'amistoso',lado:'reves'}};state.act[a.id]=a;store.save('act',a);});
+          view='padel';render();window.scrollTo(0,0)})()"""); await q.wait_for_timeout(2500)
         await q.screenshot(path=f"{OUT}/land3.jpg", type="jpeg", quality=88)
         await b.close()
 asyncio.run(main()); srv.terminate()
