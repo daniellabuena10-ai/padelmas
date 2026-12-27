@@ -320,9 +320,10 @@ function landMedia() {
   if (v && !v.dataset.on) {
     v.dataset.on = 1;
     const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches, save = navigator.connection && navigator.connection.saveData;
+    const d = innerWidth >= 900 ? "d" : "m";
+    v.poster = `video/hero-${d}.jpg`;
     if (!calm && !save) {
-      const d = innerWidth >= 900 ? "d" : "m";
-      v.poster = `video/hero-${d}.jpg`; v.src = `video/hero-${d}.mp4`; v.preload = "auto";
+      v.src = `video/hero-${d}.mp4`; v.preload = "auto";
       v.addEventListener("playing", () => v.classList.add("on"), { once: true });
       const pl = v.play(); if (pl && pl.catch) pl.catch(() => {});
     }
