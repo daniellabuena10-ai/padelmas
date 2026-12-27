@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Pádel+</title>
-<meta name="theme-color" content="#f4f5f7">
+<meta name="theme-color" content="#070b16">
 <meta name="description" content="Pádel+: haz el test y descubre tu pala y tus zapatillas ideales, con ofertas de hasta -60%. Y además tu nivel y un ranking con tus amigos.">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Pádel+">
@@ -36,9 +36,9 @@
 <link rel="stylesheet" href="fonts.css">
 
 <style>
-:root{--bg:#f4f5f7;--bg2:#eceef1;--card:#ffffff;--card2:#f1f3f6;--line:rgba(15,23,42,.10);--line2:rgba(15,23,42,.18);--vt:#4d7c0f;
---ink:#0f172a;--mute:#5b6573;--mute2:#8b94a1;--volt:#d4ff3a;--volt-d:#a8d400;--volt-soft:rgba(132,204,22,.16);--hot:#ff6a3d;--hot-soft:rgba(255,106,61,.14);
---sky:#0284c7;--pos:#16a34a;--neg:#dc2626;--r:20px;--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
+:root{color-scheme:dark;--bg:#070b16;--bg2:#0c1222;--card:#0f1729;--card2:#152036;--line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.15);--vt:#c8f53a;
+--ink:#f1f5f9;--mute:#94a3b8;--mute2:#64748b;--volt:#d4ff3a;--volt-d:#a8d400;--volt-soft:rgba(212,255,58,.12);--hot:#ff6a3d;--hot-soft:rgba(255,106,61,.14);
+--sky:#38bdf8;--pos:#4ade80;--neg:#f87171;--r:20px;--safe-b:env(safe-area-inset-bottom);--safe-t:env(safe-area-inset-top)}
 *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
 html,body,button,a,input,select,textarea,label{touch-action:manipulation}
 html{background:var(--bg);overscroll-behavior-y:none}
@@ -466,9 +466,26 @@ body:has(#auth:not([hidden]) #land:not([hidden])){background:#0f172a!important}
 .lacc{font-size:14.5px;color:#cbd5e1;text-align:center;margin:0 0 18px}.lacc button{background:none;border:0;padding:0;font:inherit;font-weight:800;color:#d4ff3a;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
 #auth.wide .lcol>p.lacc{font-size:14.5px!important;text-align:left;margin-top:0!important}
 #auth.wide .lcol>p.lnote{font-size:14px!important;text-align:left}
+
+/* ===== Tema oscuro premium ===== */
+body{background:radial-gradient(1200px 600px at 80% -10%,rgba(212,255,58,.06),transparent 60%),var(--bg)}
+[style*="background:var(--ink)"],.btn.pri{background:#d4ff3a!important;color:#0a0f1c!important}
+[style*="background:var(--ink)"] svg,.btn.pri svg{color:#0a0f1c}
+nav.tabbar{background:rgba(12,18,34,.88)!important;border-color:var(--line)!important;backdrop-filter:blur(18px) saturate(1.4)}
+.mini,#recMap,#detMap,.leaflet-container{background:var(--card2)}
+.pill{background:rgba(15,23,41,.85)}
+.toast{background:#1b2540;color:var(--ink)}
+.pick button{background:var(--card)}
+.pod .pb{background:linear-gradient(180deg,#1e293b,#0f172a)}
+.lgtr.dn{background:rgba(248,113,113,.15)}
+.lpconf{background:rgba(250,204,21,.08);border-color:rgba(250,204,21,.35)}
+.rwlockc{background:linear-gradient(180deg,rgba(7,11,22,.25),rgba(7,11,22,.92) 45%)}
+.tdsu button.on,.rwopt.on .rwck{color:#0a0f1c}
+.chip{border:1px solid var(--line)}
+[style*="background:#fff"]:not(img){background:#fff}
 </style>
 </head>
-<body style="background:#f7f9fc">
+<body>
 <div id="splash"><div class="logo"><div class="mk"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-linecap="round" stroke-linejoin="round"><ellipse cx="10" cy="9" rx="6.2" ry="6.6"/><path d="M14.3 13.6L20 20"/><path d="M19 3v5M16.5 5.5h5"/></svg></div>Pádel<b>+</b></div></div>
 
 <section id="auth" class="wide" hidden>
