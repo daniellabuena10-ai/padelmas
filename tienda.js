@@ -21,7 +21,7 @@ function realOf(g) { if (g && g._r) return CATBY[g._r.i] || g._r; return CAT && 
 function dto(p) { return p.o && p.o > p.p ? Math.round((1 - p.p / p.o) * 100) : 0; }
 function precioReal(p) { return `<span class="num" style="color:var(--ink)">${eur(p.p)}</span>${p.o ? ` <s class="tiny mute">${eur(p.o)}</s>` : ""}${dto(p) >= 5 ? ` <span class="dtob">-${dto(p)}%</span>` : ""}`; }
 function fotoUrl(u, size) { return /cdn\.shopify\.com/.test(u) ? u + (u.includes("?") ? "&" : "?") + "width=" + Math.min(600, Math.ceil(size * 2.5 / 50) * 50) : u; }
-function fotoReal(p, size) { return `<img src="${esc(fotoUrl(p.f, size))}" alt="${esc(p.n)}" decoding="async" referrerpolicy="no-referrer" style="width:${size}px;height:${size}px;object-fit:contain;background:#fff;border-radius:14px" onerror="this.style.visibility='hidden'">`; }
+function fotoReal(p, size) { return `<img src="${esc(fotoUrl(p.f, size))}" alt="${esc(p.n)}" decoding="async" referrerpolicy="no-referrer" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:14px" onerror="this.style.visibility='hidden'">`; }
 // Precarga las fotos que se ven nada más entrar (para que la pantalla aparezca ya completa)
 function fotosListas(root, max) { const imgs = [...(root || document).querySelectorAll("img")].slice(0, 8).filter(i => !i.complete); return imgs.length ? Promise.race([Promise.all(imgs.map(i => new Promise(r => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); }))), new Promise(r => setTimeout(r, max))]) : Promise.resolve(); }
 
@@ -118,18 +118,24 @@ function inicioHomeHTML() {
   const sv = typeof rpSaved === "function" ? rpSaved() : null;
   let top = null; if (sv && typeof rpScore === "function") { try { top = rpScore({ ...sv, extras: new Set(sv.extras || []) }).list[0]; } catch {} }
   const palaSvg = (document.querySelector("#goPala svg") || {}).outerHTML || "🎾";
-  const hero = top ? `<div class="hhero"><small>TU PALA IDEAL</small>
-      <div class="hhrow"><div class="hhimg">${top.r ? fotoReal(top.r, 84) : palaArt(top.s, 70)}</div><div style="flex:1;min-width:0"><div class="hhm">${esc(top.s.marca)}</div><div class="hhn">${esc(top.s.modelo)}</div><div class="hhp"><b>${top.pct}% para ti</b>${top.r ? ` · ${eur(top.r.p)}` : ""}</div>${(() => { const pi = state.perfil && state.perfil.palaIdeal; return top.r && pi && pi.id === top.s.id && pi.p && top.r.p <= pi.p * .97 ? `<div class="hhdown">📉 ¡Ha bajado de precio! Antes ${eur(pi.p)}, ahora ${eur(top.r.p)}</div>` : ""; })()}</div></div>
-      <div class="hhbt"><button class="b1" id="hMis">Ver mis palas</button><button class="b2" id="hRe">Cambiar mis respuestas</button></div><a class="hhguide" href="guia.html"><span>📘</span><span><b>Guía 2026</b> · ¿Qué pala de pádel me compro?</span><span class="ar">→</span></a></div>`
-    : (() => { const f = escaparate("pala", 1)[0]; return `<div class="hhero hhnew"><div style="flex:1;min-width:0"><small>TU PALA IDEAL</small><h2>¿Qué pala es la tuya?</h2><p>6 preguntas, 1 minuto. Con el precio de hoy.</p></div>${f ? `<div class="hhimg big">${fotoReal(f, 110)}</div>` : ""}<div class="hhbt" style="flex-basis:100%"><button class="b1" id="hRe">Descubrir mi pala</button></div><div style="flex-basis:100%"><a class="hhguide" href="guia.html"><span>📘</span><span><b>Guía 2026</b> · ¿Qué pala de pádel me compro?</span><span class="ar">→</span></a></div></div>`; })();
+  const nPal = CAT ? CAT.p.filter(x => x.c === "pala" && !x.x).length : 400;
+  const guia = `<a class="hxguide" href="guia.html"><span class="icir" style="width:34px;height:34px;border-radius:10px">${svg("list")}</span><span><b>Guía 2026</b> · ¿Qué pala de pádel me compro?</span><span class="ar">→</span></a>`;
+  const hero = top ? `<div class="hx"><div class="hxtx"><span class="hxk">✓ Tu pala ideal · ${top.pct}%</span>
+      <h2 style="font-size:25px">${esc(top.s.modelo)}</h2><p>${esc(top.s.marca)}${top.r ? ` · <b>${eur(top.r.p)}</b>${top.r.o && top.r.o > top.r.p ? ` <s>${eur(top.r.o)}</s>` : ""}` : ""}${(() => { const pi = state.perfil && state.perfil.palaIdeal; return top.r && pi && pi.id === top.s.id && pi.p > top.r.p ? `<br><b style="color:#4d7c0f">↓ Ha bajado ${eur(pi.p - top.r.p)}</b>` : ""; })()}</p>
+      <button class="hxbtn" id="hMis">Ver mis palas <i>→</i></button><br><button class="hxbtn2" id="hRe">Cambiar mis respuestas</button></div>
+      <div class="hxim">${top.r ? fotoReal(top.r, 205) : palaArt(top.s, 160)}</div>${top.r && dto(top.r) >= 10 ? `<span class="hxbadge">-${dto(top.r)}%</span>` : ""}${guia}</div>`
+    : (() => { const f = escaparate("pala", 1)[0]; return `<div class="hx"><div class="hxtx"><span class="hxk">Test de 1 minuto</span>
+      <h2>Tu pala ideal, en 6 preguntas.</h2><p>Comparamos <b>${nPal} palas</b> con tu nivel, tu juego y el precio de hoy.</p>
+      <button class="hxbtn" id="hRe">Descubrir mi pala <i>→</i></button></div>
+      ${f ? `<div class="hxim">${fotoReal(f, 205)}</div>` : ""}${guia}</div>`; })();
   const of = CAT ? CAT.p.filter(p => p.c === "pala" && !p.x && dto(p) >= 15) : [];
   const maxd = of.reduce((m, p) => Math.max(m, dto(p)), 0);
-  const ofTit = (() => { const d = new Date(), m = d.getMonth(), n = d.getDate(); return m === 10 && n >= 24 && n <= 30 ? "Ofertas Black Friday" : m === 11 && n >= 10 && n <= 24 ? "Ofertas para regalar" : "Ofertas de la semana"; })();
+  const ofTit = (() => { const d = new Date(), m = d.getMonth(), n = d.getDate(); return m === 10 && n >= 24 && n <= 30 ? "Black Friday" : m === 11 && n >= 10 && n <= 24 ? "Para regalar" : "Ofertas"; })();
   return `${hero}
     <div id="hRank">${typeof rankingInicioHTML === "function" ? (rkUltimo = rankingInicioHTML()) : ""}</div>
     <div class="sec">Equípate</div>
     <div class="hgrid">${[["palas", "pala", "Palas", "Por nivel y juego", palaSvg], ["zpadel", "zapa", "Zapatillas", "Suela, horma y peso", "👟"], ["outfits", "ropa", "Ropa", "Mujer y hombre", "👕"], ["acces", "acces", "Accesorios", "Paleteros, grips…", "🎒"]].map(([seg, cat, tit, sub, ic]) => { const f = escaparate(cat, 1, cat === "pala" ? 3 : 0)[0]; return `<button data-hg="${seg}"><span class="hgimg">${f ? fotoReal(f, 96) : `<span class="pe">${ic}</span>`}</span><b>${tit}</b><small>${sub}</small></button>`; }).join("")}</div>
-    ${CAT ? `<div class="sec" style="display:flex;justify-content:space-between;align-items:center"><span>🔥 ${ofTit}${maxd ? ` · hasta -${maxd}%` : ""}</span><button class="link tiny" id="hOfAll" style="font-size:13px">Ver todas</button></div>
+    ${CAT ? `<div class="sec" style="display:flex;justify-content:space-between;align-items:center"><span>${ofTit}${maxd ? `<small>hasta -${maxd}%</small>` : ""}</span><button class="link tiny" id="hOfAll" style="font-size:13px">Ver todas</button></div>
     <div class="hsel">${[...escaparate("pala", 4), ...escaparate("zapa", 2), ...escaparate("pala", 2, 4)].map(p => `<a class="hsi" href="${esc(p.u)}" target="_blank" rel="noopener sponsored"><span class="hsimg">${fotoReal(p, 130)}${dto(p) >= 5 ? `<span class="hsd">-${dto(p)}%</span>` : ""}</span><span class="hsm">${esc(p.m || "")}</span><span class="hsn">${esc(limpiaNombre(p.n, p.m))}</span><span class="hsp"><b>${eur(p.p)}</b>${p.o && p.o > p.p ? ` <s>${eur(p.o)}</s>` : ""}</span></a>`).join("")}</div>` : ""}`;
 }
 function wireInicioTienda() {
