@@ -529,6 +529,38 @@ html,body{overflow-x:clip}
 .lmqc i{display:block;margin:5px 2px 0;font-style:normal;font-size:15px;font-weight:900;color:#0f172a}.lmqc i s{font-size:11px;font-weight:600;color:#94a3b8;margin-left:4px}
 @media (max-width:899px){.lvidw{height:min(82svh,680px)}.lvidw::after{background:radial-gradient(90% 40% at 50% 8%,rgba(212,255,58,.12),transparent 70%),linear-gradient(180deg,rgba(15,23,42,.35) 0%,rgba(15,23,42,.30) 35%,rgba(15,23,42,.45) 62%,rgba(15,23,42,.88) 86%,#0f172a 100%)}#land h1,#land .pitch{text-shadow:0 2px 18px rgba(0,0,0,.55)}}
 @media (prefers-reduced-motion:reduce){.lmqt{animation:none}.lmqv{overflow-x:auto}}
+
+/* Comunidad y app (portada) */
+.lcom2{position:relative;overflow:hidden;border-radius:26px;padding:20px;background:linear-gradient(160deg,rgba(30,41,59,.92),rgba(15,23,42,.96));border:1px solid rgba(255,255,255,.10);box-shadow:0 30px 60px -30px rgba(0,0,0,.7)}
+.lcom2::before{content:"";position:absolute;width:320px;height:320px;right:-120px;top:-140px;background:radial-gradient(circle,rgba(212,255,58,.18),transparent 65%);pointer-events:none}
+.lc2h{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.lcom2 .lctag{font-size:11px;font-weight:800;letter-spacing:.9px;color:#0f172a;background:#d4ff3a;padding:5px 10px;border-radius:99px}
+.lclive{display:flex;align-items:center;gap:6px;font-size:12px;color:#94a3b8;font-weight:600}.lclive i{width:7px;height:7px;border-radius:50%;background:#4ade80;box-shadow:0 0 0 0 rgba(74,222,128,.6);animation:lclp 1.8s infinite}@keyframes lclp{70%{box-shadow:0 0 0 7px rgba(74,222,128,0)}100%{box-shadow:0 0 0 0 rgba(74,222,128,0)}}
+.lcom2 h2{color:#fff;font-size:30px;line-height:1.02;letter-spacing:-1.1px;margin:14px 0 16px}
+.lcboard{position:relative;height:300px;margin-bottom:10px}
+.lcrow{position:absolute;left:0;right:0;height:52px;display:flex;align-items:center;gap:12px;padding:0 14px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.06);color:#e2e8f0;transition:transform .9s cubic-bezier(.2,.8,.2,1),background .4s,border-color .4s}
+.lcrow .ps{width:34px;white-space:nowrap;font-weight:900;color:#64748b;font-size:15px}.lcrow .av{width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-size:11.5px;font-weight:900;color:#0f172a;background:linear-gradient(135deg,var(--c1),var(--c2))}
+.lcrow .nm{flex:1;font-weight:700;font-size:15px}.lcrow .lv{font-weight:900;font-size:17px;letter-spacing:-.3px;font-variant-numeric:tabular-nums}
+.lcrow.me{background:rgba(212,255,58,.12);border-color:rgba(212,255,58,.45)}.lcrow.me .nm,.lcrow.me .lv{color:#d4ff3a}.lcrow.me .ps{color:#d4ff3a}
+.lcrow.top .ps::after{content:"👑";font-size:12px;margin-left:2px}
+.lctoast{position:absolute;left:50%;bottom:0;transform:translate(-50%,16px);opacity:0;display:flex;flex-direction:column;align-items:center;gap:1px;padding:10px 16px;border-radius:16px;background:#d4ff3a;color:#0f172a;box-shadow:0 16px 30px -12px rgba(212,255,58,.55);transition:all .5s cubic-bezier(.2,.8,.2,1);white-space:nowrap;z-index:3}
+.lctoast b{font-size:14px;font-weight:900}.lctoast span{font-size:12px;font-weight:600}.lctoast em{font-style:normal;font-weight:900}
+.lctoast.on{opacity:1;transform:translate(-50%,0)}
+.lcfeat{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 0 16px}
+.lcfeat div{padding:12px 10px;border-radius:16px;background:rgba(255,255,255,.04);border:1px solid rgba(255,255,255,.07)}.lcfeat svg{width:20px;height:20px;color:#d4ff3a;display:block;margin-bottom:8px}.lcfeat b{display:block;color:#fff;font-size:13.5px}.lcfeat span{display:block;color:#94a3b8;font-size:11.5px;line-height:1.3;margin-top:2px}
+.lshow{display:flex;align-items:center;gap:22px;margin-top:18px;padding:18px;border-radius:26px;background:rgba(255,255,255,.035);border:1px solid rgba(255,255,255,.08)}
+.lsph{position:relative;flex:none;width:184px;height:316px;border-radius:34px;padding:7px;background:linear-gradient(145deg,#334155,#0b1120);box-shadow:0 0 0 1px rgba(255,255,255,.12) inset,0 30px 50px -24px rgba(0,0,0,.8)}
+.lsscr{position:relative;width:100%;height:100%;border-radius:28px;overflow:hidden;background:#f4f5f7}
+.lsscr img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:top;opacity:0;transform:scale(1.04);transition:opacity .7s ease,transform 1.2s ease}.lsscr img.on{opacity:1;transform:none}
+.lsisl{position:absolute;top:14px;left:50%;transform:translateX(-50%);width:52px;height:15px;border-radius:99px;background:#0b1120}
+.lstabs{flex:1;display:flex;flex-direction:column;gap:8px;min-width:0}
+.lstabs button{position:relative;text-align:left;border:0;background:transparent;padding:12px 14px 12px 14px;border-radius:16px;font:inherit;color:#94a3b8;cursor:pointer;transition:background .3s}
+.lstabs button b{display:block;font-size:15.5px;color:#cbd5e1;transition:color .3s}.lstabs button small{display:block;font-size:12.5px;margin-top:2px}
+.lstabs button.on{background:rgba(255,255,255,.06)}.lstabs button.on b{color:#fff}
+.lstabs .pr{display:block;height:3px;border-radius:3px;background:rgba(255,255,255,.1);margin-bottom:10px;overflow:hidden}.lstabs .pr i{display:block;height:100%;width:0;background:#d4ff3a}
+.lstabs button.on .pr i{animation:lspr 4s linear forwards}@keyframes lspr{to{width:100%}}
+@media(max-width:899px){.lshow{flex-direction:column;align-items:stretch}.lsph{margin:0 auto;width:214px;height:368px}.lstabs{flex-direction:row;gap:6px}.lstabs button{flex:1;padding:10px 8px}.lstabs button small{display:none}.lstabs button b{font-size:13px}}
+@media (prefers-reduced-motion:reduce){.lcrow,.lsscr img{transition:none}.lstabs button.on .pr i{animation:none;width:100%}}
 </style>
 </head>
 <body style="background:#f7f9fc">
@@ -555,26 +587,31 @@ html,body{overflow-x:clip}
     
     </div>
     <div class="rcol">
-    <div class="lcom">
-      <span class="lctag">👥 COMUNIDAD PÁDEL+</span>
+    <div class="lcom2">
+      <div class="lc2h"><span class="lctag">COMUNIDAD PÁDEL+</span><span class="lclive"><i></i>Así se ve tu liga</span></div>
       <h2>Compite con<br>tus amigos.</h2>
-      <div class="lcgame">
-        <div class="lcg"><svg viewBox="0 0 120 120"><circle cx="60" cy="60" r="50" fill="none" stroke="#334155" stroke-width="11"/><circle cx="60" cy="60" r="50" fill="none" stroke="#d4ff3a" stroke-width="11" stroke-linecap="round" stroke-dasharray="314" stroke-dashoffset="162" transform="rotate(-90 60 60)"/></svg><div><b>3,39</b><small>tu nivel</small></div></div>
-        <div class="lcpod">
-          <div class="pd"><span class="pa">🥈</span><div class="pb me" style="height:58px">TÚ</div></div>
-          <div class="pd"><span class="pa">👑</span><div class="pb" style="height:78px">1º</div></div>
-          <div class="pd"><span class="pa">🥉</span><div class="pb" style="height:42px">3º</div></div>
-        </div>
+      <div class="lcboard" id="lcBoard">
+        <div class="lcrow" data-id="a"><span class="ps">1</span><span class="av" style="--c1:#38bdf8;--c2:#6366f1">ÁL</span><span class="nm">Álex</span><span class="lv">3,52</span></div>
+        <div class="lcrow me" data-id="me"><span class="ps">2</span><span class="av" style="--c1:#d4ff3a;--c2:#65a30d">TÚ</span><span class="nm">Tú</span><span class="lv" id="lcLv">3,39</span></div>
+        <div class="lcrow" data-id="m"><span class="ps">3</span><span class="av" style="--c1:#f472b6;--c2:#e11d48">MA</span><span class="nm">Marta</span><span class="lv">3,31</span></div>
+        <div class="lcrow" data-id="j"><span class="ps">4</span><span class="av" style="--c1:#fbbf24;--c2:#ea580c">JA</span><span class="nm">Javi</span><span class="lv">3,18</span></div>
+        <div class="lctoast" id="lcToast"><b>Ganáis 6-4 · 6-3</b><span>Tu nivel sube <em>+0,14</em> y pasas al 1º</span></div>
       </div>
-      <p class="lcmsg">Vas <b>2º en tu liga</b>. Gana el próximo partido y pasas al primero 🔥</p>
-      <ul class="lcl"><li><i>📈</i><span><b>Tu nivel real</b>, del 1 al 7, que sube o baja con cada partido</span></li><li><i>🏟️</i><span><b>Ligas con tu grupo</b>: invítales por WhatsApp</span></li><li><i>💬</i><span><b>Comparte partidos y opiniones</b> de palas con otros jugadores</span></li></ul>
+      <div class="lcfeat">
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 17l6-6 4 4 8-8"/><path d="M14 7h7v7"/></svg><b>Nivel real</b><span>Del 1 al 7, sube con cada partido</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M8 21h8M12 17v4M7 4h10v5a5 5 0 0 1-10 0z"/><path d="M17 5h3v2a3 3 0 0 1-3 3M7 5H4v2a3 3 0 0 0 3 3"/></svg><b>Ligas</b><span>Con tu grupo, por WhatsApp</span></div>
+        <div><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12z"/></svg><b>Comunidad</b><span>Partidos y opiniones de palas</span></div>
+      </div>
       <button class="btn lime block big" id="goUp2">Unirme a la comunidad</button>
       <p class="lcn">En 30 segundos, con tu email.</p>
     </div>
-    <div class="lph">
-      <figure><div class="fr"><img src="img/land1.jpg" alt="Tu pala ideal en la app"></div><figcaption><b>Tu pala ideal</b>Según tu nivel, tu lado y tu juego</figcaption></figure>
-      <figure><div class="fr"><img src="img/land2.jpg" alt="Test de zapatillas en la app"></div><figcaption><b>Tu equipación</b>Zapatillas, ropa y accesorios</figcaption></figure>
-      <figure><div class="fr"><img src="img/land3.jpg" alt="Tu nivel y tu ranking en la app"></div><figcaption><b>Tu ranking</b>Tu nivel y tu liga con amigos</figcaption></figure>
+    <div class="lshow" id="lShow">
+      <div class="lsph"><div class="lsscr"><img src="img/land1.jpg" alt="Tu pala ideal en la app" class="on"><img src="img/land2.jpg" alt="Tu equipación en la app"><img src="img/land3.jpg" alt="Tu nivel y tu ranking en la app"></div><i class="lsisl"></i></div>
+      <div class="lstabs">
+        <button class="on"><span class="pr"><i></i></span><b>Tu pala ideal</b><small>Según tu nivel, tu lado y tu juego</small></button>
+        <button><span class="pr"><i></i></span><b>Tu equipación</b><small>Zapatillas, ropa y accesorios</small></button>
+        <button><span class="pr"><i></i></span><b>Tu ranking</b><small>Tu nivel y tu liga con amigos</small></button>
+      </div>
     </div>
     </div>
     <div class="lcards">

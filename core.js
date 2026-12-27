@@ -114,7 +114,7 @@ function initAuthUI() {
   const show = m => { $("#land").hidden = true; $("#authForm").hidden = false; setMode(m); window.scrollTo(0, 0); setTimeout(() => (m === "up" ? $("#aName") : $("#aEmail")).focus(), 50); };
   const gp = $("#goPala"); if (gp) gp.onclick = () => { window.guest = true; gearSeg = "palas"; openRecPala(); };
   if (typeof wireBpBar === "function") wireBpBar(document, "goBus", "goCmp", true);
-  landMedia();
+  landMedia(); landShow();
   document.querySelectorAll("[data-lq]").forEach(b => b.onclick = () => { window.guest = true; bpQ = b.dataset.lq; openBuscadorPalas(); });
   { const el = document.getElementById("lsType"); if (el && !el.dataset.on) { el.dataset.on = 1; const W = ["Metalbone 2026", "Vertex 05", "Nox AT10", "Hack 04", "Xplo Comfort", "Tapia"]; let i = 0, j = W[0].length, del = true;
     const tick = () => { const w = W[i]; if (del) { j--; if (j <= 0) { del = false; i = (i + 1) % W.length; } } else { j++; if (j >= W[i].length) { del = true; el.textContent = W[i]; return setTimeout(tick, 1700); } } el.textContent = W[i].slice(0, Math.max(0, j)); setTimeout(tick, del ? 45 : 85); };
@@ -345,4 +345,34 @@ function landMedia() {
   };
   if (typeof CAT !== "undefined" && CAT) pinta();
   else if (typeof loadCatalogo === "function") setTimeout(() => loadCatalogo().then(pinta).catch(() => {}), 600);
+}
+
+// Portada: liga de ejemplo animada y móvil con las pantallas de la app
+function landShow() {
+  const board = document.getElementById("lcBoard");
+  if (board && !board.dataset.on) {
+    board.dataset.on = 1;
+    const H = 58, rows = id => board.querySelector(`[data-id="${id}"]`), lv = document.getElementById("lcLv"), toast = document.getElementById("lcToast");
+    const place = order => order.forEach((id, i) => { const r = rows(id); r.style.transform = `translateY(${i * H}px)`; r.querySelector(".ps").textContent = i + 1; r.classList.toggle("top", i === 0); });
+    const A = ["a", "me", "m", "j"], B = ["me", "a", "m", "j"];
+    const count = (from, to) => { const t0 = performance.now(); const f = t => { const k = Math.min(1, (t - t0) / 900); lv.textContent = (from + (to - from) * k).toFixed(2).replace(".", ","); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); };
+    place(A);
+    const calm = window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
+    if (!calm) {
+      const loop = () => {
+        setTimeout(() => { toast.classList.add("on"); count(3.39, 3.53); }, 1800);
+        setTimeout(() => place(B), 2600);
+        setTimeout(() => toast.classList.remove("on"), 5200);
+        setTimeout(() => { place(A); lv.textContent = "3,39"; }, 8200);
+      };
+      loop(); setInterval(loop, 9500);
+    }
+  }
+  const sh = document.getElementById("lShow");
+  if (sh && !sh.dataset.on) {
+    sh.dataset.on = 1;
+    const imgs = sh.querySelectorAll(".lsscr img"), tabs = sh.querySelectorAll(".lstabs button"); let i = 0, tm;
+    const go = n => { i = n; imgs.forEach((im, k) => im.classList.toggle("on", k === n)); tabs.forEach((t, k) => { t.classList.remove("on"); if (k === n) { void t.offsetWidth; t.classList.add("on"); } }); clearTimeout(tm); tm = setTimeout(() => go((i + 1) % imgs.length), 4000); };
+    tabs.forEach((t, k) => t.onclick = () => go(k)); go(0);
+  }
 }
