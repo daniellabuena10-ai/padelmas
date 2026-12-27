@@ -20,8 +20,31 @@ function loadCatalogo() {
 function realOf(g) { if (g && g._r) return CATBY[g._r.i] || g._r; return CAT && g && CAT.match && CATBY[CAT.match[g.id]] || null; }
 function dto(p) { return p.o && p.o > p.p ? Math.round((1 - p.p / p.o) * 100) : 0; }
 function precioReal(p) { return `<span class="num" style="color:var(--ink)">${eur(p.p)}</span>${p.o ? ` <s class="tiny mute">${eur(p.o)}</s>` : ""}${dto(p) >= 5 ? ` <span class="dtob">-${dto(p)}%</span>` : ""}`; }
-function fotoUrl(u, size) { return /cdn\.shopify\.com/.test(u) ? u + (u.includes("?") ? "&" : "?") + "width=" + Math.min(600, Math.ceil(size * 2.5 / 50) * 50) : u; }
-function fotoReal(p, size) { return `<img src="${esc(fotoUrl(p.f, size))}" alt="${esc(p.n)}" decoding="async" referrerpolicy="no-referrer" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:14px" onerror="this.style.visibility='hidden'">`; }
+// Pocos tamaños fijos: así la foto ya está en caché cuando abres la ficha
+const FOTO_W = [250, 400, 600];
+function fotoW(size) { const w = size * 2.4; return FOTO_W.find(x => x >= w) || 600; }
+function fotoUrl(u, size) { return /cdn\.shopify\.com/.test(u) ? u + (u.includes("?") ? "&" : "?") + "width=" + fotoW(size) : u; }
+const fotoPre = new Set();
+function fotoPrecarga(p, size) { if (!p || !p.f) return; const u = fotoUrl(p.f, size || 230); if (fotoPre.has(u)) return; fotoPre.add(u); const i = new Image(); i.referrerPolicy = "no-referrer"; i.decoding = "async"; i.src = u; }
+// Ficha: enseña al momento la foto que ya tenemos (más pequeña) y la cambia por la grande en cuanto llega
+function fotoProg(p, size) {
+  const hi = fotoUrl(p.f, size), base = String(p.f).split("?")[0];
+  const have = [...document.images].filter(i => i.complete && i.naturalWidth && i.src.split("?")[0] === base).sort((a, b) => b.naturalWidth - a.naturalWidth)[0];
+  const html = fotoReal(p, size).replace("<img ", '<img fetchpriority="high" loading="eager" ');
+  if (!have || have.src === hi) return html;
+  const id = "fp" + Math.random().toString(36).slice(2, 9);
+  const im = new Image(); im.referrerPolicy = "no-referrer"; im.onload = () => { const e = document.getElementById(id); if (e) e.src = hi; }; im.src = hi;
+  return html.replace("<img ", `<img id="${id}" `).replace(`src="${esc(hi)}"`, `src="${esc(have.src)}"`);
+}
+// Precarga la foto grande al pasar el ratón o al tocar una pala, antes de que se abra la ficha
+(function () {
+  const pre = e => { const t = e.target.closest && e.target.closest("[data-gear],[data-fp],[data-bp],[data-cf]"); if (!t || typeof CAT === "undefined" || !CAT) return;
+    let p = null; const id = t.dataset.fp || t.dataset.bp || t.dataset.cf; if (id) p = CAT.p.find(x => x.i === id);
+    else if (t.dataset.gear && typeof gearOf === "function" && typeof realOf === "function") { const g = gearOf(t.dataset.gear); p = g && realOf(g); }
+    if (p) fotoPrecarga(p, 230); };
+  document.addEventListener("pointerover", pre, { passive: true }); document.addEventListener("pointerdown", pre, { passive: true }); document.addEventListener("touchstart", pre, { passive: true });
+})();
+function fotoReal(p, size) { return `<img src="${esc(fotoUrl(p.f, size))}" alt="${esc(p.n)}" decoding="async" referrerpolicy="no-referrer" style="width:${size}px;height:${size}px;object-fit:contain;border-radius:14px" onerror="this.style.opacity=0">`; }
 // Precarga las fotos que se ven nada más entrar (para que la pantalla aparezca ya completa)
 function fotosListas(root, max) { const imgs = [...(root || document).querySelectorAll("img")].slice(0, 8).filter(i => !i.complete); return imgs.length ? Promise.race([Promise.all(imgs.map(i => new Promise(r => { i.addEventListener("load", r, { once: true }); i.addEventListener("error", r, { once: true }); }))), new Promise(r => setTimeout(r, max))]) : Promise.resolve(); }
 
@@ -121,13 +144,13 @@ function inicioHomeHTML() {
   const nPal = CAT ? CAT.p.filter(x => x.c === "pala" && !x.x).length : 400;
   const guia = `<a class="hxguide" href="guia.html"><span class="icir" style="width:34px;height:34px;border-radius:10px">${svg("list")}</span><span><b>Guía 2026</b> · ¿Qué pala de pádel me compro?</span><span class="ar">→</span></a>`;
   const hero = top ? `<div class="hx"><div class="hxtx"><span class="hxk">✓ Tu pala ideal · ${top.pct}%</span>
-      <h2 style="font-size:25px">${esc(top.s.modelo)}</h2><p>${esc(top.s.marca)}${top.r ? ` · <b>${eur(top.r.p)}</b>${top.r.o && top.r.o > top.r.p ? ` <s>${eur(top.r.o)}</s>` : ""}` : ""}${(() => { const pi = state.perfil && state.perfil.palaIdeal; return top.r && pi && pi.id === top.s.id && pi.p > top.r.p ? `<br><b style="color:#4d7c0f">↓ Ha bajado ${eur(pi.p - top.r.p)}</b>` : ""; })()}</p>
+      <h2 style="font-size:23px;overflow-wrap:anywhere">${esc(top.s.modelo)}</h2><p>${esc(top.s.marca)}${top.r ? ` · <b>${eur(top.r.p)}</b>${top.r.o && top.r.o > top.r.p ? ` <s>${eur(top.r.o)}</s>` : ""}` : ""}${(() => { const pi = state.perfil && state.perfil.palaIdeal; return top.r && pi && pi.id === top.s.id && pi.p > top.r.p ? `<br><b style="color:#4d7c0f">↓ Ha bajado ${eur(pi.p - top.r.p)}</b>` : ""; })()}</p>
       <button class="hxbtn" id="hMis">Ver mis palas <i>→</i></button><br><button class="hxbtn2" id="hRe">Cambiar mis respuestas</button></div>
-      <div class="hxim">${top.r ? fotoReal(top.r, 205) : palaArt(top.s, 160)}</div>${top.r && dto(top.r) >= 10 ? `<span class="hxbadge">-${dto(top.r)}%</span>` : ""}${guia}</div>`
+      <div class="hxim">${top.r ? fotoReal(top.r, 160) : palaArt(top.s, 130)}${top.r && dto(top.r) >= 10 ? `<span class="hxbadge">-${dto(top.r)}%</span>` : ""}</div>${guia}</div>`
     : (() => { const f = escaparate("pala", 1)[0]; return `<div class="hx"><div class="hxtx"><span class="hxk">Test de 1 minuto</span>
       <h2>Tu pala ideal, en 6 preguntas.</h2><p>Comparamos <b>${nPal} palas</b> con tu nivel, tu juego y el precio de hoy.</p>
       <button class="hxbtn" id="hRe">Descubrir mi pala <i>→</i></button></div>
-      ${f ? `<div class="hxim">${fotoReal(f, 205)}</div>` : ""}${guia}</div>`; })();
+      ${f ? `<div class="hxim">${fotoReal(f, 160)}</div>` : ""}${guia}</div>`; })();
   const of = CAT ? CAT.p.filter(p => p.c === "pala" && !p.x && dto(p) >= 15) : [];
   const maxd = of.reduce((m, p) => Math.max(m, dto(p)), 0);
   const ofTit = (() => { const d = new Date(), m = d.getMonth(), n = d.getDate(); return m === 10 && n >= 24 && n <= 30 ? "Black Friday" : m === 11 && n >= 10 && n <= 24 ? "Para regalar" : "Ofertas"; })();
@@ -161,7 +184,7 @@ function openPalaFicha(pid) {
   const p = CAT && CAT.p.find(x => x.i === pid); if (!p) return;
   const gid = palaGearId(p);
   if (gid && typeof openGear === "function" && gearOf(gid)) return openGear(gid);
-  openSheet(bonito(limpiaNombre(p.n, p.m)), `<div class="gartbig" style="background:#fff">${fotoReal(p, 230)}${dto(p) >= 5 ? `<span class="dtob" style="position:absolute;top:10px;right:10px">-${dto(p)}%</span>` : ""}</div>
+  openSheet(bonito(limpiaNombre(p.n, p.m)), `<div class="gartbig" style="background:#fff">${fotoProg(p, 230)}${dto(p) >= 5 ? `<span class="dtob" style="position:absolute;top:10px;right:10px">-${dto(p)}%</span>` : ""}</div>
     <div class="tiny mute" style="text-transform:uppercase;letter-spacing:.4px;font-weight:700">${esc(p.m || "")}</div>
     <div style="font-size:21px;font-weight:900;line-height:1.15;margin-bottom:10px">${esc(bonito(limpiaNombre(p.n, p.m)))}</div>
     <div style="display:flex;align-items:baseline;gap:8px;margin-bottom:10px"><span class="num" style="font-size:24px;color:var(--ink)">${eur(p.p)}</span>${p.o && p.o > p.p ? `<s class="tiny mute">${eur(p.o)}</s>` : ""}</div>
